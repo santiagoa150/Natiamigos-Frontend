@@ -1,0 +1,60 @@
+<div class="flex min-h-dvh">
+  <!-- Sidebar fijo (escritorio) -->
+  <div class="sticky top-0 hidden h-dvh lg:block">
+    <app-sidebar
+      [navigation]="modules.navigation()"
+      [status]="modules.status()"
+      [user]="auth.user()"
+      [collapsed]="collapsed()"
+      (retry)="retry()"
+      (logout)="logout()"
+      (toggleCollapse)="toggleCollapse()"
+    />
+  </div>
+
+  <!-- Sidebar como cajón (móvil y tablet) -->
+  @if (mobileOpen()) {
+    <div class="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
+      <button
+        type="button"
+        class="absolute inset-0 animate-fade-in cursor-default bg-secondary-950/40 backdrop-blur-sm"
+        (click)="mobileOpen.set(false)"
+      >
+        <span class="sr-only" i18n="@@shell.sidebar.close">Cerrar menú</span>
+      </button>
+      <div class="relative h-full w-72 animate-slide-up shadow-raised">
+        <app-sidebar
+          mode="drawer"
+          [navigation]="modules.navigation()"
+          [status]="modules.status()"
+          [user]="auth.user()"
+          (retry)="retry()"
+          (logout)="logout()"
+          (closeDrawer)="mobileOpen.set(false)"
+          (navigate)="mobileOpen.set(false)"
+        />
+      </div>
+    </div>
+  }
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header
+      class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-secondary-200/70 bg-white/80 px-4 backdrop-blur-md sm:px-6 lg:px-10"
+    >
+      <button
+        type="button"
+        class="btn-icon -ml-2 lg:hidden"
+        [attr.aria-expanded]="mobileOpen()"
+        (click)="mobileOpen.set(true)"
+      >
+        <app-icon name="menu" />
+        <span class="sr-only" i18n="@@shell.header.openMenu">Abrir menú</span>
+      </button>
+      <p class="text-base font-bold text-secondary-900">{{ pageTitle() }}</p>
+    </header>
+
+    <main class="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+      <router-outlet />
+    </main>
+  </div>
+</div>

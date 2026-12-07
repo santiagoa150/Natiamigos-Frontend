@@ -1,0 +1,40 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  [attr.width]="size()"
+  [attr.height]="size()"
+  [attr.stroke-width]="strokeWidth()"
+  [attr.aria-hidden]="label() ? null : 'true'"
+  [attr.aria-label]="label() ?? null"
+  [attr.role]="label() ? 'img' : null"
+>
+  @for (node of nodes(); track $index) {
+    @switch (node.tag) {
+      @case ('path') {
+        <svg:path [attr.d]="node.d" />
+      }
+      @case ('circle') {
+        <svg:circle [attr.cx]="node.cx" [attr.cy]="node.cy" [attr.r]="node.r" />
+      }
+      @case ('rect') {
+        <svg:rect
+          [attr.x]="node.x"
+          [attr.y]="node.y"
+          [attr.width]="node.width"
+          [attr.height]="node.height"
+          [attr.rx]="node.rx"
+        />
+      }
+      @case ('line') {
+        <svg:line [attr.x1]="node.x1" [attr.y1]="node.y1" [attr.x2]="node.x2" [attr.y2]="node.y2" />
+      }
+      @case ('polyline') {
+        <svg:polyline [attr.points]="node.points" />
+      }
+    }
+  }
+</svg>

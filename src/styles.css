@@ -1,46 +1,218 @@
 @import 'tailwindcss';
 
+/*
+ * Natiamigos theme
+ * ----------------
+ * primary   → verde esmeralda profundo: confianza y ahorro (marca).
+ * accent    → dorado: la "moneda" del logo; se usa con moderación para destacar.
+ * secondary → neutros con un leve matiz verde: textos, bordes y superficies.
+ * success / warning / danger / info → estados semánticos.
+ *
+ * Usa siempre los tokens (bg-primary-600, text-secondary-700, rounded-card, shadow-card...)
+ * y las clases de componente de abajo (.btn, .input, .card...) en lugar de valores sueltos.
+ */
 @theme {
-  --font-sans: 'Nunito', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --color-primary-50: #f0fdf4;
-  --color-primary-100: #dcfce7;
-  --color-primary-200: #bbf7d0;
-  --color-primary-300: #86efac;
-  --color-primary-400: #4ade80;
-  --color-primary-500: #22c55e;
-  --color-primary-600: #16a34a;
-  --color-primary-700: #15803d;
-  --color-primary-800: #166534;
-  --color-primary-900: #14532d;
-  --color-primary-950: #052e16;
+  --color-primary-50: #effaf5;
+  --color-primary-100: #d8f3e6;
+  --color-primary-200: #b3e6d0;
+  --color-primary-300: #80d2b3;
+  --color-primary-400: #4bb790;
+  --color-primary-500: #289b76;
+  --color-primary-600: #1a7d5f;
+  --color-primary-700: #16654e;
+  --color-primary-800: #145140;
+  --color-primary-900: #124336;
+  --color-primary-950: #08251e;
 
-  --color-secondary-50: #fafaf9;
-  --color-secondary-100: #f5f5f4;
-  --color-secondary-200: #e7e5e4;
-  --color-secondary-300: #d6d3d1;
-  --color-secondary-400: #a8a29e;
-  --color-secondary-500: #78716c;
-  --color-secondary-600: #57534e;
-  --color-secondary-700: #44403c;
-  --color-secondary-800: #292524;
-  --color-secondary-900: #1c1917;
-  --color-secondary-950: #0c0a09;
+  --color-accent-50: #fefaec;
+  --color-accent-100: #fcf0c9;
+  --color-accent-200: #f9df8e;
+  --color-accent-300: #f6c954;
+  --color-accent-400: #f4b52c;
+  --color-accent-500: #ed9613;
+  --color-accent-600: #d1710d;
+  --color-accent-700: #ad4f0f;
+  --color-accent-800: #8d3d13;
+  --color-accent-900: #743313;
+  --color-accent-950: #421805;
 
-  --color-accent-50: #fffbeb;
-  --color-accent-100: #fef3c7;
-  --color-accent-200: #fde68a;
-  --color-accent-300: #fcd34d;
-  --color-accent-400: #fbbf24;
-  --color-accent-500: #f59e0b;
-  --color-accent-600: #d97706;
-  --color-accent-700: #b45309;
-  --color-accent-800: #92400e;
-  --color-accent-900: #78350f;
-  --color-accent-950: #451a03;
+  --color-secondary-50: #f6f8f7;
+  --color-secondary-100: #edf1ef;
+  --color-secondary-200: #dce3e0;
+  --color-secondary-300: #c1ccc7;
+  --color-secondary-400: #95a39d;
+  --color-secondary-500: #6b7a74;
+  --color-secondary-600: #53615b;
+  --color-secondary-700: #414c48;
+  --color-secondary-800: #2b3330;
+  --color-secondary-900: #1b211f;
+  --color-secondary-950: #0d1110;
+
+  --color-success-50: var(--color-primary-50);
+  --color-success-600: var(--color-primary-600);
+  --color-success-700: var(--color-primary-700);
+  --color-warning-50: #fffbeb;
+  --color-warning-200: #fde68a;
+  --color-warning-700: #b45309;
+  --color-danger-50: #fff1f2;
+  --color-danger-200: #fecdd3;
+  --color-danger-500: #f43f5e;
+  --color-danger-600: #e11d48;
+  --color-danger-700: #be123c;
+  --color-info-50: #f0f9ff;
+  --color-info-200: #bae6fd;
+  --color-info-700: #0369a1;
+
+  --radius-field: 0.75rem;
+  --radius-card: 1.25rem;
+
+  --shadow-card: 0 1px 2px rgb(13 17 16 / 0.04), 0 4px 16px -4px rgb(13 17 16 / 0.08);
+  --shadow-raised: 0 2px 4px rgb(13 17 16 / 0.04), 0 16px 40px -12px rgb(13 17 16 / 0.18);
+
+  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-slide-up: slide-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-shake: shake 0.4s ease-in-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-6px);
+    }
+    75% {
+      transform: translateX(6px);
+    }
+  }
 }
 
-.bg-natillera-pattern {
-  background-image: radial-gradient(circle at 1px 1px, rgba(5, 46, 22, 0.14) 1.5px, transparent 0);
-  background-size: 22px 22px;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-secondary-50 text-secondary-800;
+  }
+
+  ::selection {
+    @apply bg-primary-200 text-primary-950;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-500;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Superficies */
+  .card {
+    @apply rounded-card border border-secondary-200/70 bg-white shadow-card;
+  }
+
+  /* Formularios */
+  .label {
+    @apply text-sm font-semibold text-secondary-700;
+  }
+
+  .input {
+    @apply w-full rounded-field border border-secondary-200 bg-white px-4 py-3 text-secondary-900 shadow-xs transition placeholder:text-secondary-400 hover:border-secondary-300 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-secondary-100;
+  }
+
+  .input-invalid {
+    @apply border-danger-500 hover:border-danger-500 focus:border-danger-500 focus:ring-danger-500/15;
+  }
+
+  .field-error {
+    @apply flex min-h-5 items-center gap-1 text-xs font-medium text-danger-600;
+  }
+
+  .checkbox {
+    @apply size-4.5 cursor-pointer rounded-md border-secondary-300 accent-primary-600;
+  }
+
+  /* Botones */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-field px-5 py-3 text-sm font-semibold transition select-none disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply bg-primary-600 text-white shadow-sm shadow-primary-900/10 hover:bg-primary-700 active:bg-primary-800 disabled:bg-secondary-200 disabled:text-secondary-400 disabled:shadow-none;
+  }
+
+  .btn-ghost {
+    @apply text-secondary-600 hover:bg-secondary-100 hover:text-secondary-900;
+  }
+
+  .btn-icon {
+    @apply inline-flex size-10 cursor-pointer items-center justify-center rounded-field text-secondary-500 transition hover:bg-secondary-100 hover:text-secondary-900;
+  }
+
+  /* Avisos */
+  .alert {
+    @apply flex items-start gap-3 rounded-field border px-4 py-3 text-sm;
+  }
+
+  .alert-danger {
+    @apply border-danger-200 bg-danger-50 text-danger-700;
+  }
+
+  .alert-info {
+    @apply border-info-200 bg-info-50 text-info-700;
+  }
+
+  /* Tipografía didáctica */
+  .eyebrow {
+    @apply text-xs font-bold tracking-[0.12em] text-primary-600 uppercase;
+  }
+
+  /* Fondo de marca */
+  .bg-brand {
+    background-color: var(--color-primary-800);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.08) 1px, transparent 0),
+      radial-gradient(120% 80% at 0% 0%, var(--color-primary-600) 0%, transparent 60%),
+      radial-gradient(90% 70% at 100% 100%, var(--color-primary-950) 0%, transparent 70%);
+    background-size:
+      24px 24px,
+      100% 100%,
+      100% 100%;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-field bg-secondary-200/70;
+  }
 }

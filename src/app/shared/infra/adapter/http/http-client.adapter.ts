@@ -16,6 +16,8 @@ export interface HttpRequestOptions {
   params?:
     HttpParams | Record<string, string | number | boolean | readonly (string | number | boolean)[]>;
   context?: HttpContext;
+  /** Sends cookies (e.g. the httpOnly refresh token) on cross-origin requests. */
+  withCredentials?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

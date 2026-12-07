@@ -1,0 +1,194 @@
+<main class="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+  <!-- Panel de marca: explica qué es Natiamigos mientras el usuario ingresa -->
+  <section
+    class="bg-brand relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex xl:p-16"
+  >
+    <img src="/logo.svg" alt="Natiamigos" class="h-11 w-auto self-start" />
+
+    <div class="max-w-md animate-slide-up">
+      <p class="eyebrow text-accent-300!" i18n="@@auth.login.brand.eyebrow">Ahorro en grupo</p>
+      <h2
+        class="mt-4 text-4xl leading-tight font-extrabold tracking-tight xl:text-5xl"
+        i18n="@@auth.login.brand.title"
+      >
+        Ahorrar juntos es más fácil.
+      </h2>
+      <p class="mt-5 text-lg leading-relaxed text-primary-100/85" i18n="@@auth.login.brand.text">
+        Natiamigos te acompaña en cada paso de tu natillera: aportes claros, cuentas transparentes y
+        un ahorro que crece en confianza.
+      </p>
+
+      <ol class="mt-10 space-y-5">
+        <li class="flex items-start gap-4">
+          <span
+            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-accent-300 ring-1 ring-white/15"
+            >1</span
+          >
+          <div>
+            <p class="font-semibold" i18n="@@auth.login.brand.step1.title">Únete a tu grupo</p>
+            <p class="text-sm text-primary-100/75" i18n="@@auth.login.brand.step1.text">
+              Amigos, familia o compañeros de trabajo con una meta en común.
+            </p>
+          </div>
+        </li>
+        <li class="flex items-start gap-4">
+          <span
+            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-accent-300 ring-1 ring-white/15"
+            >2</span
+          >
+          <div>
+            <p class="font-semibold" i18n="@@auth.login.brand.step2.title">Aporta cada periodo</p>
+            <p class="text-sm text-primary-100/75" i18n="@@auth.login.brand.step2.text">
+              Cada aporte queda registrado y puedes consultarlo cuando quieras.
+            </p>
+          </div>
+        </li>
+        <li class="flex items-start gap-4">
+          <span
+            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-accent-300 ring-1 ring-white/15"
+            >3</span
+          >
+          <div>
+            <p class="font-semibold" i18n="@@auth.login.brand.step3.title">Recibe tu ahorro</p>
+            <p class="text-sm text-primary-100/75" i18n="@@auth.login.brand.step3.text">
+              Al cierre, el fondo se reparte con las ganancias que generó el grupo.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <p class="text-sm text-primary-200/70" i18n="@@auth.login.brand.footer">
+      Tu natillera, en orden.
+    </p>
+  </section>
+
+  <!-- Formulario -->
+  <section class="flex flex-col items-center justify-center px-5 py-10 sm:px-10">
+    <div class="bg-brand mb-8 flex w-full max-w-md justify-center rounded-card px-6 py-6 lg:hidden">
+      <img src="/logo.svg" alt="Natiamigos" class="h-10 w-auto" />
+    </div>
+
+    <div class="w-full max-w-md animate-slide-up">
+      <div class="card p-7 sm:p-10">
+        <p class="eyebrow" i18n="@@auth.login.eyebrow">Bienvenido</p>
+        <h1
+          class="mt-2 text-3xl font-extrabold tracking-tight text-secondary-900"
+          i18n="@@auth.login.title"
+        >
+          Ingresa a tu cuenta
+        </h1>
+        <p class="mt-2 text-sm leading-relaxed text-secondary-500" i18n="@@auth.login.subtitle">
+          Usa el correo y la contraseña que te dio la administración de tu natillera.
+        </p>
+
+        <div aria-live="assertive" class="mt-6 empty:mt-0">
+          @if (errorMessage(); as message) {
+            @for (key of [attempt()]; track key) {
+              <div class="alert alert-danger animate-shake" role="alert">
+                <app-icon name="circle-alert" [size]="18" class="mt-px" />
+                <p>{{ message }}</p>
+              </div>
+            }
+          } @else if (sessionExpired) {
+            <div class="alert alert-info" role="status">
+              <app-icon name="info" [size]="18" class="mt-px" />
+              <p i18n="@@auth.login.sessionExpired">
+                Tu sesión terminó por seguridad. Ingresa de nuevo para continuar.
+              </p>
+            </div>
+          }
+        </div>
+
+        <form class="mt-6 flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="flex flex-col gap-1.5">
+            <label for="email" class="label" i18n="@@auth.login.email.label"
+              >Correo electrónico</label
+            >
+            <div class="relative">
+              <span
+                class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-secondary-400"
+              >
+                <app-icon name="mail" [size]="18" />
+              </span>
+              <input
+                #emailInput
+                id="email"
+                type="email"
+                inputmode="email"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                formControlName="email"
+                class="input pl-11"
+                placeholder="tucorreo@ejemplo.com"
+                i18n-placeholder="@@auth.login.email.placeholder"
+                aria-describedby="email-error"
+                [class.input-invalid]="form.controls.email.invalid && form.controls.email.touched"
+                [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched"
+              />
+            </div>
+            <p id="email-error" class="field-error">
+              @if (form.controls.email.touched && form.controls.email.errors?.['required']) {
+                <span i18n="@@auth.login.email.error.required">Escribe tu correo electrónico.</span>
+              } @else if (form.controls.email.touched && form.controls.email.errors?.['email']) {
+                <span i18n="@@auth.login.email.error.invalid"
+                  >Revisa el correo: debe verse como nombre&#64;ejemplo.com.</span
+                >
+              }
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="password" class="label" i18n="@@auth.login.password.label"
+              >Contraseña</label
+            >
+            <app-password-input
+              inputId="password"
+              formControlName="password"
+              autocomplete="current-password"
+              describedBy="password-error"
+              placeholder="Tu contraseña"
+              i18n-placeholder="@@auth.login.password.placeholder"
+            />
+            <p id="password-error" class="field-error">
+              @if (form.controls.password.touched && form.controls.password.invalid) {
+                <span i18n="@@auth.login.password.error.required">Escribe tu contraseña.</span>
+              }
+            </p>
+          </div>
+
+          <label class="flex cursor-pointer items-start gap-3 select-none">
+            <input type="checkbox" formControlName="rememberMe" class="checkbox mt-0.5" />
+            <span class="text-sm">
+              <span class="font-semibold text-secondary-700" i18n="@@auth.login.rememberMe.label"
+                >Mantener la sesión iniciada</span
+              >
+              <span class="block text-secondary-500" i18n="@@auth.login.rememberMe.help"
+                >Úsalo solo en tus dispositivos personales.</span
+              >
+            </span>
+          </label>
+
+          <button
+            type="submit"
+            class="btn btn-primary mt-3 w-full py-3.5"
+            [disabled]="submitting()"
+          >
+            @if (submitting()) {
+              <app-icon name="loader" [size]="18" class="animate-spin" />
+              <span i18n="@@auth.login.submitting">Ingresando…</span>
+            } @else {
+              <span i18n="@@auth.login.submit">Ingresar</span>
+              <app-icon name="arrow-right" [size]="18" />
+            }
+          </button>
+        </form>
+      </div>
+
+      <p class="mt-6 text-center text-sm text-secondary-500" i18n="@@auth.login.noAccount">
+        ¿Aún no tienes cuenta? Pídele a la administración de tu natillera que te registre.
+      </p>
+    </div>
+  </section>
+</main>
