@@ -1,4 +1,5 @@
-export const DEFAULT_AUTHENTICATED_URL = '/home';
+/** The root route sends each user to its role's default module (see defaultModuleGuard). */
+export const DEFAULT_AUTHENTICATED_URL = '/';
 
 /**
  * Returns the URL to go to after logging in, accepting only internal paths so a crafted
