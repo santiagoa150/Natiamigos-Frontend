@@ -1,0 +1,96 @@
+<div class="grid gap-4 md:grid-cols-2">
+  @if (latestFinished(); as previous) {
+    <a
+      routerLink="/natillera/nueva"
+      [queryParams]="{ desde: previous.year }"
+      class="card group relative flex flex-col p-6 text-left transition hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-raised focus-visible:border-primary-400 animate-slide-up"
+    >
+      <span
+        class="absolute top-5 right-5 rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-bold text-primary-700"
+        i18n="@@natillera.start.copy.badge"
+        >Recomendado</span
+      >
+      <span
+        class="flex size-11 items-center justify-center rounded-xl bg-primary-50 text-primary-600"
+      >
+        <app-icon name="copy" [size]="22" />
+      </span>
+      <h3 class="mt-5 font-bold text-secondary-900" i18n="@@natillera.start.copy.title">
+        A partir de la natillera {{ previous.year }}
+      </h3>
+      <p
+        class="mt-1.5 text-sm leading-relaxed text-secondary-500"
+        i18n="@@natillera.start.copy.text"
+      >
+        Usa sus reglas como punto de partida y ajusta lo que cambie antes de crearla.
+      </p>
+      <dl
+        class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 rounded-field bg-secondary-50 p-3 text-xs text-secondary-500"
+      >
+        <div>
+          <dt i18n="@@natillera.start.copy.contribution">Cuota mínima</dt>
+          <dd class="font-semibold text-secondary-800">
+            {{ previous.minimumMonthlyContribution | copCurrency }}
+          </dd>
+        </div>
+        <div>
+          <dt i18n="@@natillera.start.copy.interest">Interés</dt>
+          <dd class="font-semibold text-secondary-800">
+            {{ previous.loanInterestPercentage | number: '1.0-2' }} %
+          </dd>
+        </div>
+      </dl>
+      <span
+        class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 group-hover:underline"
+      >
+        <span i18n="@@natillera.start.copy.action">Revisar y crear</span>
+        <app-icon name="arrow-right" [size]="16" />
+      </span>
+    </a>
+  } @else {
+    <div
+      class="card flex flex-col border-dashed p-6 text-left opacity-70 animate-slide-up"
+      aria-disabled="true"
+    >
+      <span
+        class="flex size-11 items-center justify-center rounded-xl bg-secondary-100 text-secondary-400"
+      >
+        <app-icon name="copy" [size]="22" />
+      </span>
+      <h3 class="mt-5 font-bold text-secondary-700" i18n="@@natillera.start.copyDisabled.title">
+        A partir de la última natillera
+      </h3>
+      <p
+        class="mt-1.5 text-sm leading-relaxed text-secondary-500"
+        i18n="@@natillera.start.copyDisabled.text"
+      >
+        Aún no hay natilleras finalizadas de las que tomar las reglas.
+      </p>
+    </div>
+  }
+
+  <a
+    routerLink="/natillera/nueva"
+    [queryParams]="{ desde: fromScratch }"
+    class="card group flex flex-col p-6 text-left transition hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-raised focus-visible:border-primary-400 animate-slide-up [animation-delay:80ms]"
+  >
+    <span class="flex size-11 items-center justify-center rounded-xl bg-accent-100 text-accent-700">
+      <app-icon name="file-plus" [size]="22" />
+    </span>
+    <h3 class="mt-5 font-bold text-secondary-900" i18n="@@natillera.start.scratch.title">
+      Desde cero
+    </h3>
+    <p
+      class="mt-1.5 text-sm leading-relaxed text-secondary-500"
+      i18n="@@natillera.start.scratch.text"
+    >
+      Define una por una todas las reglas de la natillera {{ suggestedYear() }}.
+    </p>
+    <span
+      class="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-primary-700 group-hover:underline"
+    >
+      <span i18n="@@natillera.start.scratch.action">Empezar</span>
+      <app-icon name="arrow-right" [size]="16" />
+    </span>
+  </a>
+</div>

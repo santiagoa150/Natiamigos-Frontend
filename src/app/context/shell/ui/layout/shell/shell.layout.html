@@ -50,10 +50,48 @@
         <app-icon name="menu" />
         <span class="sr-only" i18n="@@shell.header.openMenu">Abrir menú</span>
       </button>
-      <p class="text-base font-bold text-secondary-900">{{ pageTitle() }}</p>
+      <p class="truncate text-base font-bold text-secondary-900">{{ pageTitle() }}</p>
+      @if (hasNatilleraModule()) {
+        <app-natillera-switcher
+          class="ml-auto"
+          [natilleras]="natilleras.all()"
+          [selected]="natilleras.selected()"
+          [status]="natilleras.status()"
+          (selectYear)="natilleras.select($event)"
+          (retry)="retryNatilleras()"
+        />
+      }
     </header>
 
     <main class="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+      @if (hasNatilleraModule() && natilleras.isViewingOther()) {
+        <div class="mx-auto mb-6 max-w-6xl animate-fade-in">
+          <div
+            class="alert flex-wrap items-center border-accent-200 bg-accent-50 text-accent-800"
+            role="status"
+          >
+            <app-icon name="history" />
+            <p class="flex-1" i18n="@@shell.natillera.viewingOther">
+              Estás consultando la natillera {{ natilleras.selected()?.year }}, que ya finalizó.
+            </p>
+            <button
+              type="button"
+              class="cursor-pointer font-semibold hover:underline"
+              (click)="natilleras.showCurrent()"
+            >
+              @if (natilleras.current(); as current) {
+                <ng-container i18n="@@shell.natillera.backToCurrent"
+                  >Volver a la natillera {{ current.year }}</ng-container
+                >
+              } @else {
+                <ng-container i18n="@@shell.natillera.stopViewing"
+                  >Dejar de consultarla</ng-container
+                >
+              }
+            </button>
+          </div>
+        </div>
+      }
       <router-outlet />
     </main>
   </div>

@@ -5,8 +5,8 @@ import { SystemModuleStore } from '../../../app/system-module.store';
 export const NO_MODULES_URL = '/no-modules';
 
 /**
- * moduleEnabledGuard blocks a page whose module (`data.module`) is turned off, redirecting to the first
- * enabled module. If the modules cannot be loaded the page is allowed and the navigation shows the
+ * moduleEnabledGuard blocks a page whose module (`data.module`) is turned off, redirecting to the
+ * user's default module. If the modules cannot be loaded the page is allowed and the navigation shows the
  * error: the API still authorizes every data request, so this guard is about navigation, not security.
  */
 export const moduleEnabledGuard: CanActivateFn = async (route) => {
@@ -18,5 +18,5 @@ export const moduleEnabledGuard: CanActivateFn = async (route) => {
   if (store.status() === 'error' || store.isEnabled(name)) {
     return true;
   }
-  return router.parseUrl(store.firstRoute() ?? NO_MODULES_URL);
+  return router.parseUrl(store.defaultRoute() ?? NO_MODULES_URL);
 };

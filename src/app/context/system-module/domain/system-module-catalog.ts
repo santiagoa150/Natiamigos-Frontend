@@ -13,4 +13,5 @@ export interface ModuleCatalogEntry {
  */
 export const MODULE_CATALOG: Readonly<Record<string, ModuleCatalogEntry>> = {
   HOME: { route: '/home', label: $localize`:@@systemModule.home.label:Inicio` },
+  NATILLERA: { route: '/natillera', label: $localize`:@@systemModule.natillera.label:Natillera` },
 };

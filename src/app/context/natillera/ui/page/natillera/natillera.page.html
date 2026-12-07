@@ -1,0 +1,126 @@
+<div class="mx-auto flex max-w-6xl flex-col gap-8">
+  @switch (store.status()) {
+    @case ('error') {
+      <div class="alert alert-danger items-center" role="alert">
+        <app-icon name="circle-alert" />
+        <p class="flex-1" i18n="@@natillera.page.error">
+          No pudimos cargar la natillera. Revisa tu conexión e inténtalo de nuevo.
+        </p>
+        <button
+          type="button"
+          class="inline-flex cursor-pointer items-center gap-1.5 font-semibold hover:underline"
+          (click)="retry()"
+        >
+          <app-icon name="refresh-cw" [size]="16" />
+          <span i18n="@@natillera.page.retry">Reintentar</span>
+        </button>
+      </div>
+    }
+    @case ('ready') {
+      @if (store.selected(); as natillera) {
+        <!-- Encabezado -->
+        <section
+          class="bg-brand relative overflow-hidden rounded-card px-6 py-8 text-white sm:px-10 sm:py-10 animate-slide-up"
+        >
+          <img
+            src="/logo-icon.svg"
+            alt=""
+            class="pointer-events-none absolute -right-6 -bottom-10 w-48 opacity-15 sm:w-64"
+          />
+          <div class="flex flex-wrap items-center gap-3">
+            <p class="eyebrow text-accent-300!" i18n="@@natillera.page.eyebrow">Tu natillera</p>
+            @if (natillera.status === 'ACTIVE') {
+              <span
+                class="rounded-full bg-primary-400/25 px-2.5 py-0.5 text-xs font-bold text-primary-100"
+                i18n="@@natillera.status.active"
+                >Activa</span
+              >
+            } @else {
+              <span
+                class="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-bold text-white/80"
+                i18n="@@natillera.status.finished"
+                >Finalizada</span
+              >
+            }
+          </div>
+          <h1
+            class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl"
+            i18n="@@natillera.page.title"
+          >
+            Natillera {{ natillera.year }}
+          </h1>
+          <p class="mt-3 max-w-xl text-primary-100/85">
+            @if (natillera.status === 'ACTIVE') {
+              <ng-container i18n="@@natillera.page.activeText"
+                >Estas son las reglas con las que funciona la natillera este año: cuánto aportar,
+                hasta cuándo pagar sin multa y cuánto cuestan los préstamos.</ng-container
+              >
+            } @else {
+              <ng-container i18n="@@natillera.page.finishedText"
+                >Esta natillera ya terminó. Aquí puedes consultar las reglas con las que
+                funcionó.</ng-container
+              >
+            }
+          </p>
+        </section>
+
+        <!-- Configuración -->
+        <section aria-labelledby="terms-title">
+          <p class="eyebrow" i18n="@@natillera.page.terms.eyebrow">Configuración</p>
+          <h2
+            id="terms-title"
+            class="mt-1 text-2xl font-extrabold tracking-tight text-secondary-900"
+            i18n="@@natillera.page.terms.title"
+          >
+            Reglas de la natillera
+          </h2>
+          <div class="mt-5">
+            <app-natillera-terms [natillera]="natillera" />
+          </div>
+        </section>
+      } @else {
+        <section class="flex flex-col gap-6" aria-labelledby="start-title">
+          <div class="flex flex-col items-center pt-6 text-center animate-slide-up">
+            <span
+              class="flex size-16 items-center justify-center rounded-2xl bg-primary-50 text-primary-600"
+            >
+              <app-icon name="piggy-bank" [size]="28" />
+            </span>
+            <h1
+              id="start-title"
+              class="mt-6 text-2xl font-extrabold text-secondary-900"
+              i18n="@@natillera.page.empty.title"
+            >
+              No hay una natillera activa
+            </h1>
+            <p class="mt-2 max-w-xl text-secondary-500" i18n="@@natillera.page.empty.start">
+              Inicia la natillera de {{ store.suggestedYear() }} para empezar a registrar sus
+              aportes. Elige cómo quieres definir sus reglas:
+            </p>
+          </div>
+          <app-natillera-start-options
+            [latestFinished]="store.latestFinished()"
+            [suggestedYear]="store.suggestedYear()"
+          />
+          @if (store.all().length > 0) {
+            <p class="text-center text-sm text-secondary-500" i18n="@@natillera.page.empty.past">
+              También puedes consultar las natilleras anteriores desde el selector de arriba a la
+              derecha.
+            </p>
+          }
+        </section>
+      }
+    }
+    @default {
+      <div class="flex flex-col gap-8" aria-busy="true">
+        <div class="skeleton h-44 rounded-card!"></div>
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          @for (item of [1, 2, 3, 4, 5]; track item) {
+            <div class="skeleton h-40 rounded-card!"></div>
+          }
+        </div>
+      </div>
+      <span class="sr-only" i18n="@@natillera.page.loading">Cargando natillera…</span>
+    }
+  }
+</div>

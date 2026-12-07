@@ -1,0 +1,222 @@
+<div class="mx-auto flex max-w-4xl flex-col gap-8">
+  <a
+    routerLink="/natillera"
+    class="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-secondary-500 hover:text-secondary-900"
+  >
+    <app-icon name="chevron-left" [size]="16" />
+    <span i18n="@@natillera.new.back">Volver a la natillera</span>
+  </a>
+
+  @switch (store.status()) {
+    @case ('error') {
+      <div class="alert alert-danger items-center" role="alert">
+        <app-icon name="circle-alert" />
+        <p class="flex-1" i18n="@@natillera.page.error">
+          No pudimos cargar la natillera. Revisa tu conexión e inténtalo de nuevo.
+        </p>
+        <button
+          type="button"
+          class="inline-flex cursor-pointer items-center gap-1.5 font-semibold hover:underline"
+          (click)="store.load(true)"
+        >
+          <app-icon name="refresh-cw" [size]="16" />
+          <span i18n="@@natillera.page.retry">Reintentar</span>
+        </button>
+      </div>
+    }
+    @case ('ready') {
+      @if (source(); as source) {
+        <!-- Formulario -->
+        <header class="animate-slide-up">
+          <p class="eyebrow">
+            @if (previous(); as previous) {
+              <ng-container i18n="@@natillera.new.eyebrow.copy"
+                >Basada en la natillera {{ previous.year }}</ng-container
+              >
+            } @else {
+              <ng-container i18n="@@natillera.new.eyebrow.scratch">Desde cero</ng-container>
+            }
+          </p>
+          <h1
+            class="mt-1 text-3xl font-extrabold tracking-tight text-secondary-900"
+            i18n="@@natillera.new.title"
+          >
+            Nueva natillera
+          </h1>
+          <p class="mt-2 max-w-2xl text-secondary-500">
+            @if (previous(); as previous) {
+              <ng-container i18n="@@natillera.new.subtitle.copy"
+                >Copiamos las reglas de {{ previous.year }}. Revisa cada una y cambia lo que sea
+                diferente este año; nada se guarda hasta que crees la natillera.</ng-container
+              >
+            } @else {
+              <ng-container i18n="@@natillera.new.subtitle.scratch"
+                >Define las reglas con las que va a funcionar la natillera. Podrás consultarlas en
+                cualquier momento desde el módulo Natillera.</ng-container
+              >
+            }
+            <a
+              routerLink="/natillera/nueva"
+              class="ml-1 font-semibold text-primary-700 hover:underline"
+              i18n="@@natillera.new.changeSource"
+              >Cambiar forma de inicio</a
+            >
+          </p>
+        </header>
+
+        <form class="flex flex-col gap-6" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <!-- Año -->
+          <section class="card p-6 sm:p-8 animate-slide-up">
+            <div class="flex flex-col gap-1.5 sm:max-w-xs">
+              <label for="year" class="label" i18n="@@natillera.new.field.year">Año</label>
+              <app-number-input
+                inputId="year"
+                formControlName="year"
+                [maxIntegerDigits]="4"
+                describedBy="year-hint year-error"
+              />
+              <p
+                id="year-hint"
+                class="text-xs text-secondary-500"
+                i18n="@@natillera.new.field.yearHint"
+              >
+                La natillera se crea activa; solo puede haber una activa a la vez.
+              </p>
+              <p id="year-error" class="field-error">{{ errorOf('year') }}</p>
+            </div>
+          </section>
+
+          <div class="grid gap-6 md:grid-cols-2">
+            @for (group of groups; track group.title; let groupIndex = $index) {
+              <section
+                class="card p-6 sm:p-8 animate-slide-up"
+                [class.md:col-span-2]="group.fields.length > 1"
+                [style.animation-delay.ms]="60 * (groupIndex + 1)"
+              >
+                <h2 class="text-lg font-bold text-secondary-900">{{ group.title }}</h2>
+                <div
+                  class="mt-5 grid gap-x-6 gap-y-5"
+                  [class.sm:grid-cols-2]="group.fields.length > 1"
+                >
+                  @for (field of group.fields; track field.key) {
+                    <div class="flex flex-col gap-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <label [for]="field.key" class="label">{{ field.label }}</label>
+                        @if (changed(field.key)) {
+                          <span
+                            class="rounded-full bg-accent-100 px-2 py-0.5 text-xs font-bold text-accent-800"
+                            i18n="@@natillera.new.field.changed"
+                            >Cambiado</span
+                          >
+                        }
+                      </div>
+                      <app-number-input
+                        [inputId]="field.key"
+                        [formControlName]="field.key"
+                        [grouping]="field.kind === 'money'"
+                        [decimals]="field.kind === 'percentage' ? 2 : 0"
+                        [maxIntegerDigits]="maxDigits[field.kind]"
+                        [prefix]="field.kind === 'money' ? '$' : null"
+                        [suffix]="suffixes[field.kind]"
+                        [describedBy]="field.key + '-hint ' + field.key + '-error'"
+                      />
+                      <p [id]="field.key + '-hint'" class="text-xs text-secondary-500">
+                        {{ field.hint }}
+                        @if (changed(field.key) && previous(); as previous) {
+                          <span class="mt-1 flex flex-wrap items-center gap-x-1.5">
+                            <span>
+                              <ng-container i18n="@@natillera.new.field.previous"
+                                >En {{ previous.year }}:</ng-container
+                              >
+                              <strong class="font-semibold text-secondary-700">
+                                @switch (field.kind) {
+                                  @case ('money') {
+                                    {{ previous[field.key] | copCurrency }}
+                                  }
+                                  @case ('percentage') {
+                                    {{ previous[field.key] | number: '1.0-2' }} %
+                                  }
+                                  @default {
+                                    {{ previous[field.key] }}
+                                  }
+                                }
+                              </strong>
+                            </span>
+                            <button
+                              type="button"
+                              class="cursor-pointer font-semibold text-primary-700 hover:underline"
+                              (click)="restore(field.key)"
+                              i18n="@@natillera.new.field.restore"
+                            >
+                              Usar ese valor
+                            </button>
+                          </span>
+                        }
+                      </p>
+                      <p [id]="field.key + '-error'" class="field-error">
+                        {{ errorOf(field.key) }}
+                      </p>
+                    </div>
+                  }
+                </div>
+              </section>
+            }
+          </div>
+
+          <div aria-live="assertive">
+            @if (errorMessage(); as message) {
+              <div class="alert alert-danger animate-shake" role="alert">
+                <app-icon name="circle-alert" [size]="18" class="mt-px" />
+                <p>{{ message }}</p>
+              </div>
+            }
+          </div>
+
+          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <a routerLink="/natillera" class="btn btn-ghost" i18n="@@natillera.new.cancel"
+              >Cancelar</a
+            >
+            <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+              @if (submitting()) {
+                <app-icon name="loader" [size]="18" class="animate-spin" />
+                <span i18n="@@natillera.new.submitting">Creando natillera…</span>
+              } @else {
+                <app-icon name="plus" [size]="18" />
+                <span i18n="@@natillera.new.submit"
+                  >Crear natillera {{ form.controls.year.value }}</span
+                >
+              }
+            </button>
+          </div>
+        </form>
+      } @else {
+        <!-- Elegir cómo empezar -->
+        <header class="animate-slide-up">
+          <p class="eyebrow" i18n="@@natillera.new.chooser.eyebrow">Nueva natillera</p>
+          <h1
+            class="mt-1 text-3xl font-extrabold tracking-tight text-secondary-900"
+            i18n="@@natillera.new.chooser.title"
+          >
+            ¿Cómo quieres empezar?
+          </h1>
+          <p class="mt-2 max-w-2xl text-secondary-500" i18n="@@natillera.new.chooser.text">
+            Puedes partir de las reglas de la última natillera finalizada o definirlas desde cero.
+            En ambos casos las revisas antes de crearla.
+          </p>
+        </header>
+        <app-natillera-start-options
+          [latestFinished]="store.latestFinished()"
+          [suggestedYear]="store.suggestedYear()"
+        />
+      }
+    }
+    @default {
+      <div class="flex flex-col gap-6" aria-busy="true">
+        <div class="skeleton h-20"></div>
+        <div class="skeleton h-40 rounded-card!"></div>
+        <div class="skeleton h-56 rounded-card!"></div>
+      </div>
+      <span class="sr-only" i18n="@@natillera.page.loading">Cargando natillera…</span>
+    }
+  }
+</div>

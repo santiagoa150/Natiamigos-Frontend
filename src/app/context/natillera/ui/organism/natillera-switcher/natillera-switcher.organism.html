@@ -1,0 +1,109 @@
+@switch (status()) {
+  @case ('error') {
+    <button
+      type="button"
+      class="btn btn-ghost px-3 py-2 text-danger-600"
+      title="Reintentar"
+      i18n-title="@@natillera.switcher.retry"
+      (click)="retry.emit()"
+    >
+      <app-icon name="refresh-cw" [size]="16" />
+      <span i18n="@@natillera.switcher.error">Natillera no disponible</span>
+    </button>
+  }
+  @case ('ready') {
+    @if (natilleras().length > 0) {
+      <button
+        type="button"
+        class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-secondary-200 bg-white py-1.5 pr-3 pl-1.5 text-sm font-semibold text-secondary-800 shadow-xs transition hover:border-secondary-300 hover:bg-secondary-50"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="open()"
+        (click)="open.set(!open())"
+      >
+        @if (selected(); as natillera) {
+          <span
+            class="flex size-7 items-center justify-center rounded-full"
+            [class.bg-primary-50]="natillera.status === 'ACTIVE'"
+            [class.text-primary-700]="natillera.status === 'ACTIVE'"
+            [class.bg-accent-100]="natillera.status !== 'ACTIVE'"
+            [class.text-accent-800]="natillera.status !== 'ACTIVE'"
+          >
+            <app-icon [name]="natillera.status === 'ACTIVE' ? 'calendar' : 'history'" [size]="16" />
+          </span>
+          <span>
+            <span class="hidden sm:inline" i18n="@@natillera.switcher.label">Natillera</span>
+            {{ natillera.year }}
+          </span>
+        } @else {
+          <span
+            class="flex size-7 items-center justify-center rounded-full bg-secondary-100 text-secondary-500"
+          >
+            <app-icon name="history" [size]="16" />
+          </span>
+          <span i18n="@@natillera.switcher.browse">Natilleras</span>
+        }
+        <app-icon
+          name="chevron-down"
+          [size]="16"
+          class="text-secondary-400 transition-transform"
+          [class.rotate-180]="open()"
+        />
+      </button>
+
+      @if (open()) {
+        <div
+          class="absolute right-0 z-40 mt-2 w-64 animate-fade-in rounded-card border border-secondary-200/70 bg-white p-2 shadow-raised"
+          role="menu"
+          aria-label="Natilleras"
+          i18n-aria-label="@@natillera.switcher.menuLabel"
+        >
+          <p class="eyebrow px-3 pt-2 pb-1 text-secondary-400!" i18n="@@natillera.switcher.title">
+            Natilleras
+          </p>
+          <ul class="flex max-h-72 flex-col gap-0.5 overflow-y-auto">
+            @for (item of natilleras(); track item.id) {
+              <li>
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  [attr.aria-checked]="item.id === selected()?.id"
+                  class="flex w-full cursor-pointer items-center gap-3 rounded-field px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-secondary-100"
+                  [class.text-primary-800]="item.id === selected()?.id"
+                  [class.text-secondary-700]="item.id !== selected()?.id"
+                  (click)="choose(item.year)"
+                >
+                  <span class="flex-1" i18n="@@natillera.switcher.item"
+                    >Natillera {{ item.year }}</span
+                  >
+                  @if (item.status === 'ACTIVE') {
+                    <span
+                      class="rounded-full bg-primary-50 px-2 py-0.5 text-xs font-bold text-primary-700"
+                      i18n="@@natillera.status.active"
+                      >Activa</span
+                    >
+                  } @else {
+                    <span
+                      class="rounded-full bg-secondary-100 px-2 py-0.5 text-xs font-bold text-secondary-500"
+                      i18n="@@natillera.status.finished"
+                      >Finalizada</span
+                    >
+                  }
+                  <app-icon
+                    name="check"
+                    [size]="16"
+                    class="text-primary-600"
+                    [class.invisible]="item.id !== selected()?.id"
+                  />
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    }
+  }
+  @default {
+    <span class="skeleton block h-10 w-36 rounded-full!" aria-hidden="true"></span>
+    <span class="sr-only" i18n="@@natillera.switcher.loading">Cargando natillera…</span>
+  }
+}

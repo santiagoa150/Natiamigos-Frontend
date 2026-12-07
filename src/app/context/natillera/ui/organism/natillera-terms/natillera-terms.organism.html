@@ -1,0 +1,125 @@
+<dl class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+  <div class="card flex flex-col p-6 animate-slide-up">
+    <dt class="flex items-center gap-3">
+      <span
+        class="flex size-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600"
+      >
+        <app-icon name="coins" />
+      </span>
+      <span
+        class="text-sm font-semibold text-secondary-600"
+        i18n="@@natillera.terms.contribution.label"
+        >Cuota mínima mensual</span
+      >
+    </dt>
+    <dd class="mt-4">
+      <p class="text-3xl font-extrabold tracking-tight text-secondary-900">
+        {{ natillera().minimumMonthlyContribution | copCurrency }}
+      </p>
+      <p class="mt-1.5 text-sm text-secondary-500" i18n="@@natillera.terms.contribution.hint">
+        Lo mínimo que cada socio aporta cada mes.
+      </p>
+    </dd>
+  </div>
+
+  <div class="card flex flex-col p-6 animate-slide-up [animation-delay:60ms]">
+    <dt class="flex items-center gap-3">
+      <span
+        class="flex size-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600"
+      >
+        <app-icon name="calendar" />
+      </span>
+      <span
+        class="text-sm font-semibold text-secondary-600"
+        i18n="@@natillera.terms.penaltyFreeDays.label"
+        >Días sin multa</span
+      >
+    </dt>
+    <dd class="mt-4">
+      <p
+        class="text-3xl font-extrabold tracking-tight text-secondary-900"
+        i18n="@@natillera.terms.penaltyFreeDays.value"
+      >
+        {natillera().penaltyFreeDays, plural,
+          =1 {1 día}
+          other {{{ natillera().penaltyFreeDays }} días}
+        }
+      </p>
+      <p class="mt-1.5 text-sm text-secondary-500" i18n="@@natillera.terms.penaltyFreeDays.hint">
+        Plazo para pagar la cuota del mes sin multa.
+      </p>
+    </dd>
+  </div>
+
+  <div class="card flex flex-col p-6 animate-slide-up [animation-delay:120ms]">
+    <dt class="flex items-center gap-3">
+      <span
+        class="flex size-10 items-center justify-center rounded-xl bg-danger-50 text-danger-600"
+      >
+        <app-icon name="circle-alert" />
+      </span>
+      <span
+        class="text-sm font-semibold text-secondary-600"
+        i18n="@@natillera.terms.latePenalty.label"
+        >Multa por semana de atraso</span
+      >
+    </dt>
+    <dd class="mt-4">
+      <p class="text-3xl font-extrabold tracking-tight text-secondary-900">
+        {{ natillera().latePenaltyPerWeek | copCurrency }}
+      </p>
+      <p class="mt-1.5 text-sm text-secondary-500" i18n="@@natillera.terms.latePenalty.hint">
+        Se cobra por cada semana que la cuota se paga tarde, pasados los días sin multa.
+      </p>
+    </dd>
+  </div>
+
+  <div class="card flex flex-col p-6 animate-slide-up [animation-delay:180ms]">
+    <dt class="flex items-center gap-3">
+      <span class="flex size-10 items-center justify-center rounded-xl bg-info-50 text-info-700">
+        <app-icon name="trending-up" />
+      </span>
+      <span
+        class="text-sm font-semibold text-secondary-600"
+        i18n="@@natillera.terms.loanInterest.label"
+        >Interés de préstamos</span
+      >
+    </dt>
+    <dd class="mt-4">
+      <p class="text-3xl font-extrabold tracking-tight text-secondary-900">
+        {{ natillera().loanInterestPercentage | number: '1.0-2' }} %
+        <span
+          class="text-base font-semibold text-secondary-400"
+          i18n="@@natillera.terms.loanInterest.unit"
+          >mensual</span
+        >
+      </p>
+      <p class="mt-1.5 text-sm text-secondary-500" i18n="@@natillera.terms.loanInterest.hint">
+        Lo que pagan cada mes los préstamos que hace la natillera a sus socios.
+      </p>
+    </dd>
+  </div>
+
+  <div class="card flex flex-col p-6 animate-slide-up [animation-delay:240ms]">
+    <dt class="flex items-center gap-3">
+      <span
+        class="flex size-10 items-center justify-center rounded-xl bg-accent-100 text-accent-700"
+      >
+        <app-icon name="wallet" />
+      </span>
+      <span
+        class="text-sm font-semibold text-secondary-600"
+        i18n="@@natillera.terms.commission.label"
+        >Comisión por manejo</span
+      >
+    </dt>
+    <dd class="mt-4">
+      <p class="text-3xl font-extrabold tracking-tight text-secondary-900">
+        {{ natillera().managementFee | copCurrency }}
+      </p>
+      <p class="mt-1.5 text-sm text-secondary-500" i18n="@@natillera.terms.commission.hint">
+        Valor fijo que cobra la administración por manejar la natillera.
+      </p>
+    </dd>
+  </div>
+</dl>

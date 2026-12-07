@@ -1,0 +1,32 @@
+<div class="relative">
+  @if (prefix(); as prefix) {
+    <span
+      class="pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center justify-center font-semibold text-secondary-400"
+      >{{ prefix }}</span
+    >
+  }
+  <input
+    #field
+    type="text"
+    autocomplete="off"
+    class="input tabular-nums"
+    [class.pl-10]="prefix()"
+    [class.pr-16]="suffix()"
+    [class.input-invalid]="invalid"
+    [id]="inputId()"
+    [attr.inputmode]="decimals() > 0 ? 'decimal' : 'numeric'"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [value]="text()"
+    [attr.aria-invalid]="invalid"
+    [attr.aria-describedby]="describedBy()"
+    (input)="onInput()"
+    (blur)="onBlur()"
+  />
+  @if (suffix(); as suffix) {
+    <span
+      class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-sm font-semibold text-secondary-400"
+      >{{ suffix }}</span
+    >
+  }
+</div>

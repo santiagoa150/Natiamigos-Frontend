@@ -7,7 +7,8 @@ import { SystemModuleRepository } from '../domain/system-module.repository';
 export type SystemModuleStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 /**
- * SystemModuleStore loads the enabled modules once and derives the navigation from them.
+ * SystemModuleStore loads the enabled modules once and derives the navigation from them, in the order
+ * the API returns them (the order set for the user's role).
  */
 @Injectable({ providedIn: 'root' })
 export class SystemModuleStore {
@@ -27,7 +28,15 @@ export class SystemModuleStore {
           console.warn(`[SystemModuleStore] Module "${module.name}" has no page yet; skipped.`);
           return [];
         }
-        return [{ name: module.name, icon: module.icon, label: entry.label, route: entry.route }];
+        return [
+          {
+            name: module.name,
+            icon: module.icon,
+            label: entry.label,
+            route: entry.route,
+            isDefault: module.isDefault,
+          },
+        ];
       }),
   );
 
@@ -56,8 +65,10 @@ export class SystemModuleStore {
     return this.navigation().some((item) => item.name === name);
   }
 
-  firstRoute(): string | null {
-    return this.navigation()[0]?.route ?? null;
+  /** The route of the module the user lands on: the default one, or the first one if it has no page. */
+  defaultRoute(): string | null {
+    const navigation = this.navigation();
+    return (navigation.find((item) => item.isDefault) ?? navigation[0])?.route ?? null;
   }
 
   reset(): void {
