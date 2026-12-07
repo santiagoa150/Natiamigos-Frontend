@@ -171,6 +171,15 @@
       <div class="alert alert-danger items-center animate-shake" role="alert">
         <app-icon name="circle-alert" />
         <p class="flex-1">{{ message }}</p>
+        @if (blockedByContributions() && canSeeConsolidated()) {
+          <a
+            routerLink="/consolidado"
+            class="inline-flex shrink-0 items-center gap-1.5 font-semibold hover:underline"
+          >
+            <app-icon name="sheet" [size]="16" />
+            <span i18n="@@clients.page.member.error.toConsolidated">Ir al consolidado</span>
+          </a>
+        }
         <button
           type="button"
           class="btn-icon size-8!"
@@ -346,24 +355,35 @@
                 />
               </li>
             } @else {
-              <li class="flex items-center gap-4 px-5 py-4 sm:px-6">
-                <span
-                  class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700"
-                  aria-hidden="true"
-                  >{{ client.name | initials }}</span
+              <li
+                class="group flex items-center gap-4 px-5 py-4 transition hover:bg-secondary-50 sm:px-6"
+              >
+                <a
+                  [routerLink]="['/clientes', client.id]"
+                  class="flex min-w-0 flex-1 items-center gap-4 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+                  [attr.aria-label]="detailLabel(client)"
                 >
-                <div class="flex min-w-0 flex-1 flex-col">
-                  <span class="truncate font-semibold text-secondary-900">{{ client.name }}</span>
-                  @if (client.phone) {
-                    <span class="text-sm text-secondary-500 tabular-nums">{{
-                      client.phone | phone
-                    }}</span>
-                  } @else {
-                    <span class="text-sm text-secondary-400" i18n="@@client.noPhone"
-                      >Sin teléfono</span
+                  <span
+                    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700"
+                    aria-hidden="true"
+                    >{{ client.name | initials }}</span
+                  >
+                  <span class="flex min-w-0 flex-1 flex-col">
+                    <span
+                      class="truncate font-semibold text-secondary-900 group-hover:text-primary-700"
+                      >{{ client.name }}</span
                     >
-                  }
-                </div>
+                    @if (client.phone) {
+                      <span class="text-sm text-secondary-500 tabular-nums">{{
+                        client.phone | phone
+                      }}</span>
+                    } @else {
+                      <span class="text-sm text-secondary-400" i18n="@@client.noPhone"
+                        >Sin teléfono</span
+                      >
+                    }
+                  </span>
+                </a>
                 @if (filter() === ALL_CLIENTS && currentClientIds().has(client.id)) {
                   <span
                     class="hidden rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-bold text-primary-700 sm:inline"
@@ -380,6 +400,14 @@
                 >
                   <app-icon name="pencil" [size]="18" />
                 </button>
+                <a
+                  [routerLink]="['/clientes', client.id]"
+                  class="btn-icon -mr-2 shrink-0"
+                  tabindex="-1"
+                  aria-hidden="true"
+                >
+                  <app-icon name="chevron-right" [size]="18" />
+                </a>
               </li>
             }
           }

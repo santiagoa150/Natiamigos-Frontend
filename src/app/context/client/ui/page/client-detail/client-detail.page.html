@@ -1,0 +1,228 @@
+<div class="mx-auto flex max-w-6xl flex-col gap-6">
+  <a
+    [routerLink]="fromConsolidated() ? '/consolidado' : '/clientes'"
+    class="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-secondary-500 transition hover:text-primary-700"
+  >
+    <app-icon name="chevron-left" [size]="16" />
+    @if (fromConsolidated()) {
+      <span i18n="@@clientDetail.backToConsolidated">Volver al consolidado</span>
+    } @else {
+      <span i18n="@@clientDetail.backToClients">Volver a los clientes</span>
+    }
+  </a>
+
+  @if (client.hasValue()) {
+    @let current = client.value();
+    <!-- Cliente -->
+    <section
+      class="card flex flex-col gap-5 p-6 animate-slide-up sm:flex-row sm:items-center sm:p-8"
+    >
+      <span
+        class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xl font-extrabold text-primary-700"
+        aria-hidden="true"
+        >{{ current.name | initials }}</span
+      >
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <p class="eyebrow" i18n="@@clientDetail.eyebrow">Cliente</p>
+        <h1 class="truncate text-2xl font-extrabold tracking-tight text-secondary-900 sm:text-3xl">
+          {{ current.name }}
+        </h1>
+        @if (current.phone) {
+          <a
+            [href]="'tel:' + current.phone"
+            class="w-fit text-secondary-500 tabular-nums transition hover:text-primary-700"
+            >{{ current.phone | phone }}</a
+          >
+        } @else {
+          <span class="text-secondary-400" i18n="@@client.noPhone">Sin teléfono</span>
+        }
+      </div>
+      @if (memberOf().length > 0) {
+        <div class="flex flex-col gap-2 sm:items-end">
+          <p class="text-xs font-semibold text-secondary-500" i18n="@@clientDetail.natilleras">
+            Natilleras en las que participa
+          </p>
+          <div class="flex flex-wrap gap-2 sm:justify-end">
+            @for (natillera of memberOf(); track natillera.id) {
+              @let shown = natillera.id === this.natillera()?.id;
+              <button
+                type="button"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-bold tabular-nums transition"
+                [class]="
+                  shown
+                    ? 'border-primary-600 bg-primary-600 text-white'
+                    : 'border-secondary-200 bg-white text-secondary-700 hover:border-primary-300 hover:text-primary-700'
+                "
+                [attr.aria-pressed]="shown"
+                (click)="show(natillera)"
+              >
+                {{ natillera.year }}
+                @if (natillera.status === 'ACTIVE') {
+                  <span
+                    class="size-1.5 rounded-full"
+                    [class]="shown ? 'bg-white' : 'bg-primary-500'"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="sr-only" i18n="@@clientDetail.active">(en curso)</span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Aportes -->
+    @switch (natilleras.status()) {
+      @case ('error') {
+        <div class="alert alert-danger items-center" role="alert">
+          <app-icon name="circle-alert" />
+          <p class="flex-1" i18n="@@clientDetail.natillerasError">
+            No pudimos cargar las natilleras, así que no podemos mostrar los aportes.
+          </p>
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-1.5 font-semibold hover:underline"
+            (click)="retryNatilleras()"
+          >
+            <app-icon name="refresh-cw" [size]="16" />
+            <span i18n="@@clientDetail.retry">Reintentar</span>
+          </button>
+        </div>
+      }
+      @case ('ready') {
+        @if (natillera(); as natillera) {
+          @if (isMember()) {
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2
+                  class="text-xl font-extrabold tracking-tight text-secondary-900"
+                  i18n="@@clientDetail.contributionsTitle"
+                >
+                  Aportes a la natillera {{ natillera.year }}
+                </h2>
+                @if (natillera.status === 'FINISHED') {
+                  <p class="text-sm text-secondary-500" i18n="@@clientDetail.finished">
+                    La natillera ya finalizó: sus aportes solo se pueden consultar.
+                  </p>
+                }
+              </div>
+              @if (canSeeConsolidated()) {
+                <a
+                  routerLink="/consolidado"
+                  class="btn border border-secondary-200 bg-white px-4 py-2.5 text-secondary-700 shadow-xs hover:border-primary-300 hover:text-primary-700"
+                >
+                  <app-icon name="sheet" [size]="18" class="text-primary-600" />
+                  <span i18n="@@clientDetail.openConsolidated">Ver en el consolidado</span>
+                </a>
+              }
+            </div>
+            @if (statement.hasValue()) {
+              <app-client-statement [statement]="statement.value()" />
+            } @else if (statement.error()) {
+              <div class="alert alert-danger items-center" role="alert">
+                <app-icon name="circle-alert" />
+                <p class="flex-1" i18n="@@clientDetail.statementError">
+                  No pudimos cargar los aportes de {{ current.name }}. Inténtalo de nuevo.
+                </p>
+                <button
+                  type="button"
+                  class="inline-flex cursor-pointer items-center gap-1.5 font-semibold hover:underline"
+                  (click)="retryStatement()"
+                >
+                  <app-icon name="refresh-cw" [size]="16" />
+                  <span i18n="@@clientDetail.retry">Reintentar</span>
+                </button>
+              </div>
+            } @else {
+              <div class="flex flex-col gap-6" aria-busy="true">
+                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  @for (tile of [1, 2, 3, 4]; track tile) {
+                    <div class="skeleton h-28 rounded-card"></div>
+                  }
+                </div>
+                <div class="skeleton h-96 rounded-card"></div>
+                <span class="sr-only" i18n="@@clientDetail.loadingStatement"
+                  >Cargando los aportes…</span
+                >
+              </div>
+            }
+          } @else {
+            <ng-container *ngTemplateOutlet="notMember; context: { year: natillera.year }" />
+          }
+        } @else {
+          <ng-container *ngTemplateOutlet="notMember; context: { year: null }" />
+        }
+      }
+      @default {
+        <div class="skeleton h-96 rounded-card" aria-busy="true"></div>
+      }
+    }
+
+    <ng-template #notMember let-year="year">
+      <section
+        class="card flex flex-col items-center gap-3 px-6 py-12 text-center animate-slide-up"
+        role="status"
+      >
+        <span
+          class="flex size-14 items-center justify-center rounded-full bg-secondary-100 text-secondary-500"
+        >
+          <app-icon name="piggy-bank" [size]="26" />
+        </span>
+        @if (year !== null) {
+          <p class="text-lg font-bold text-secondary-900" i18n="@@clientDetail.notMember">
+            {{ current.name }} no participa en la natillera {{ year }}
+          </p>
+        } @else {
+          <p class="text-lg font-bold text-secondary-900" i18n="@@clientDetail.noNatillera">
+            No hay una natillera en curso
+          </p>
+        }
+        @if (memberOf().length > 0) {
+          <p class="max-w-md text-secondary-500" i18n="@@clientDetail.otherNatilleras">
+            Elige arriba una de las natilleras en las que participa para ver sus aportes.
+          </p>
+        } @else {
+          <p class="max-w-md text-secondary-500" i18n="@@clientDetail.neverMember">
+            Todavía no ha participado en ninguna natillera, así que no tiene aportes.
+          </p>
+        }
+      </section>
+    </ng-template>
+  } @else if (notFound()) {
+    <section class="card flex flex-col items-center gap-3 px-6 py-14 text-center" role="status">
+      <span
+        class="flex size-14 items-center justify-center rounded-full bg-secondary-100 text-secondary-500"
+      >
+        <app-icon name="users" [size]="26" />
+      </span>
+      <h1 class="text-xl font-bold text-secondary-900" i18n="@@clientDetail.notFound.title">
+        Este cliente no existe
+      </h1>
+      <p class="max-w-md text-secondary-500" i18n="@@clientDetail.notFound.text">
+        Puede que el enlace esté incompleto. Búscalo en la lista de clientes.
+      </p>
+    </section>
+  } @else if (client.error()) {
+    <div class="alert alert-danger items-center" role="alert">
+      <app-icon name="circle-alert" />
+      <p class="flex-1" i18n="@@clientDetail.error">
+        No pudimos cargar el cliente. Revisa tu conexión e inténtalo de nuevo.
+      </p>
+      <button
+        type="button"
+        class="inline-flex cursor-pointer items-center gap-1.5 font-semibold hover:underline"
+        (click)="retryClient()"
+      >
+        <app-icon name="refresh-cw" [size]="16" />
+        <span i18n="@@clientDetail.retry">Reintentar</span>
+      </button>
+    </div>
+  } @else {
+    <div class="flex flex-col gap-6" aria-busy="true">
+      <div class="skeleton h-36 rounded-card"></div>
+      <div class="skeleton h-96 rounded-card"></div>
+      <span class="sr-only" i18n="@@clientDetail.loading">Cargando el cliente…</span>
+    </div>
+  }
+</div>

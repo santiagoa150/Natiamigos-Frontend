@@ -1,10 +1,12 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Icon } from '../../../../../shared/ui/atom/icon/icon.atom';
 import { debounced } from '../../../../../shared/ui/signal/debounced';
 import { NatilleraStore } from '../../../../natillera/app/natillera.store';
 import { NATILLERA_MODULE } from '../../../../natillera/domain/natillera';
+import { CONSOLIDATED_MODULE } from '../../../../contribution/domain/consolidated';
 import { SystemModuleStore } from '../../../../system-module/app/system-module.store';
 import { ClientDirectory } from '../../../app/client-directory';
 import { Client, ClientPage } from '../../../domain/client';
@@ -18,6 +20,9 @@ import { AppError } from '../../../../../shared/domain/error/exception';
 import { ClientForm, NatilleraToJoin } from '../../organism/client-form/client-form.organism';
 import { InitialsPipe } from '../../pipe/initials.pipe';
 import { PhonePipe } from '../../pipe/phone.pipe';
+
+/** The API's code for a client that cannot leave the natillera because it already has contributions. */
+const CLIENT_HAS_CONTRIBUTIONS = 'CLIENT_HAS_CONTRIBUTIONS';
 
 /** Value of the natillera filter that lists every client. */
 const ALL_CLIENTS = 'todos';
@@ -33,7 +38,7 @@ const PAGE_SIZE = 20;
  */
 @Component({
   selector: 'app-clients-page',
-  imports: [Icon, ClientForm, InitialsPipe, PhonePipe],
+  imports: [Icon, RouterLink, ClientForm, InitialsPipe, PhonePipe],
   templateUrl: './clients.page.html',
 })
 export class ClientsPage {
@@ -160,7 +165,17 @@ export class ClientsPage {
     readonly name: string;
     readonly adding: boolean;
     readonly statusCode: number;
+    readonly code?: string;
   } | null>(null);
+
+  /** The last client that could not leave the active natillera because it already has contributions. */
+  protected readonly blockedByContributions = computed(
+    () => this.membershipError()?.code === CLIENT_HAS_CONTRIBUTIONS,
+  );
+  /** Whether the user can open the consolidated, where contributions are deleted. */
+  protected readonly canSeeConsolidated = computed(() =>
+    this.modules.isEnabled(CONSOLIDATED_MODULE),
+  );
 
   /** Why the last change to the active natillera's clients could not be saved. */
   protected readonly membershipErrorMessage = computed(() => {
@@ -168,7 +183,11 @@ export class ClientsPage {
     if (!failure) {
       return null;
     }
-    const { name, adding, statusCode } = failure;
+    const { name, adding, statusCode, code } = failure;
+    if (code === CLIENT_HAS_CONTRIBUTIONS) {
+      const year = this.currentNatillera()?.year ?? '';
+      return $localize`:@@clients.page.member.error.hasContributions:No pudimos quitar a ${name}:NAME: de la natillera ${year}:YEAR: porque ya tiene abonos registrados en ella. Para quitarlo, primero borra sus abonos en el consolidado.`;
+    }
     switch (statusCode) {
       case 409:
         return adding
@@ -263,6 +282,11 @@ export class ClientsPage {
     this.creating.set(true);
   }
 
+  protected detailLabel(client: Client): string {
+    const name = client.name;
+    return $localize`:@@clients.page.detail:Ver el detalle de ${name}:NAME:`;
+  }
+
   protected editLabel(client: Client): string {
     return $localize`:@@clients.page.edit:Editar a ${client.name}:NAME:`;
   }
@@ -350,7 +374,12 @@ export class ClientsPage {
       next: done,
       error: (error: AppError) => {
         done();
-        this.membershipError.set({ name: client.name, adding, statusCode: error.statusCode });
+        this.membershipError.set({
+          name: client.name,
+          adding,
+          statusCode: error.statusCode,
+          code: error.code,
+        });
       },
     });
   }

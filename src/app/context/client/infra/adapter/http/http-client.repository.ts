@@ -11,6 +11,10 @@ import { ClientRepository } from '../../../domain/client.repository';
 export class HttpClientRepository extends ClientRepository {
   private readonly http = inject(HttpClientAdapter);
 
+  getById(id: string): Observable<Client> {
+    return this.http.get<Client>(`/clients/${encodeURIComponent(id)}`);
+  }
+
   search(query: ClientQuery): Observable<ClientPage> {
     const params: Record<string, string | number> = {
       page: query.page,

@@ -19,6 +19,10 @@ import {
 } from './context/client/domain/client-list-exporter';
 import { ExcelClientListExporter } from './context/client/infra/adapter/excel/excel-client-list.exporter';
 import { BrowserClientListPrinter } from './context/client/infra/adapter/print/browser-client-list.printer';
+import { ContributionRepository } from './context/contribution/domain/contribution.repository';
+import { HttpContributionRepository } from './context/contribution/infra/adapter/http/http-contribution.repository';
+import { ConsolidatedExporter } from './context/contribution/domain/consolidated-exporter';
+import { ExcelConsolidatedExporter } from './context/contribution/infra/adapter/excel/excel-consolidated.exporter';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -32,5 +36,7 @@ export const appConfig: ApplicationConfig = {
     { provide: ClientRepository, useClass: HttpClientRepository },
     { provide: ClientListExporter, useClass: ExcelClientListExporter },
     { provide: ClientListPrinter, useClass: BrowserClientListPrinter },
+    { provide: ContributionRepository, useClass: HttpContributionRepository },
+    { provide: ConsolidatedExporter, useClass: ExcelConsolidatedExporter },
   ],
 };

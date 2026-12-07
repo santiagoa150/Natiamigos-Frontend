@@ -1,0 +1,229 @@
+@let totals = summary();
+<div class="flex flex-col gap-6">
+  <!-- Resumen -->
+  <section
+    class="grid gap-4 animate-slide-up sm:grid-cols-2 xl:grid-cols-4"
+    aria-label="Resumen de los aportes"
+    i18n-aria-label="@@statement.summary.label"
+  >
+    <div class="card flex flex-col gap-1 p-5">
+      <p
+        class="flex items-center gap-2 text-sm font-semibold text-secondary-500"
+        i18n="@@statement.totals.total"
+      >
+        <app-icon name="piggy-bank" [size]="16" class="text-primary-600" /> Total ahorrado
+      </p>
+      <p class="text-2xl font-extrabold text-secondary-900 tabular-nums">
+        {{ totals.total | copCurrency }}
+      </p>
+      <p class="text-sm text-secondary-500" i18n="@@statement.summary.natillera">
+        En la natillera {{ statement().natillera.year }}
+      </p>
+    </div>
+
+    <div class="card flex flex-col gap-1 p-5">
+      <p
+        class="flex items-center gap-2 text-sm font-semibold text-secondary-500"
+        i18n="@@statement.summary.months"
+      >
+        <app-icon name="calendar" [size]="16" class="text-primary-600" /> Meses con aporte
+      </p>
+      <p class="text-2xl font-extrabold text-secondary-900 tabular-nums">
+        <ng-container i18n="@@statement.summary.monthsValue"
+          >{{ totals.contributedMonths }} de {{ CONTRIBUTION_MONTHS }}</ng-container
+        >
+      </p>
+      <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-primary-100" aria-hidden="true">
+        <div
+          class="h-full rounded-full bg-primary-500 transition-all"
+          [style.width.%]="(totals.contributedMonths / CONTRIBUTION_MONTHS) * 100"
+        ></div>
+      </div>
+    </div>
+
+    <div class="card flex flex-col gap-1 p-5">
+      <p
+        class="flex items-center gap-2 text-sm font-semibold text-secondary-500"
+        i18n="@@statement.totals.average"
+      >
+        <app-icon name="trending-up" [size]="16" class="text-primary-600" /> Promedio por aporte
+      </p>
+      <p class="text-2xl font-extrabold text-secondary-900 tabular-nums">
+        {{ totals.average | copCurrency }}
+      </p>
+      <p class="text-sm text-secondary-500" i18n="@@statement.totals.averageHint">
+        De los meses con aporte
+      </p>
+    </div>
+
+    <div class="card flex flex-col gap-1 p-5">
+      <p
+        class="flex items-center gap-2 text-sm font-semibold text-secondary-500"
+        i18n="@@statement.summary.minimum"
+      >
+        <app-icon name="coins" [size]="16" class="text-primary-600" /> Mínimo mensual
+      </p>
+      <p class="text-2xl font-extrabold text-secondary-900 tabular-nums">
+        {{ minimum() | copCurrency }}
+      </p>
+      @if (totals.missing > 0) {
+        <p
+          class="flex items-center gap-1.5 text-sm font-medium text-danger-700"
+          i18n="@@statement.totals.missing"
+        >
+          <span class="size-2 rounded-full bg-danger-500"></span>
+          {totals.missing, plural,
+            =1 {1 mes sin aporte}
+            other {{{ totals.missing }} meses sin aporte}
+          }
+        </p>
+      } @else if (totals.belowMinimum > 0) {
+        <p
+          class="flex items-center gap-1.5 text-sm font-medium text-accent-700"
+          i18n="@@statement.totals.belowMinimum"
+        >
+          <span class="size-2 rounded-full bg-accent-400"></span>
+          {totals.belowMinimum, plural,
+            =1 {1 aporte bajo el mínimo}
+            other {{{ totals.belowMinimum }} aportes bajo el mínimo}
+          }
+        </p>
+      } @else {
+        <p class="text-sm text-secondary-500" i18n="@@statement.summary.upToDate">
+          Al día con la natillera
+        </p>
+      }
+    </div>
+  </section>
+
+  <!-- Mes a mes -->
+  <section class="card overflow-hidden animate-slide-up" aria-labelledby="statement-months-title">
+    <header
+      class="flex flex-wrap items-center justify-between gap-2 border-b border-secondary-100 px-5 py-4 sm:px-6"
+    >
+      <h2
+        id="statement-months-title"
+        class="text-lg font-bold text-secondary-900"
+        i18n="@@statement.months.title"
+      >
+        Mes a mes
+      </h2>
+      <p class="text-sm text-secondary-500" i18n="@@statement.months.hint">
+        De enero a noviembre de {{ statement().natillera.year }}
+      </p>
+    </header>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr
+            class="bg-secondary-50 text-left text-xs font-bold tracking-wide text-secondary-500 uppercase"
+          >
+            <th scope="col" class="px-5 py-3 sm:px-6" i18n="@@statement.months.month">Mes</th>
+            <th scope="col" class="px-3 py-3 text-right" i18n="@@statement.months.amount">
+              Aporte
+            </th>
+            <th
+              scope="col"
+              class="hidden w-2/5 px-3 py-3 md:table-cell"
+              i18n="@@statement.months.chart"
+            >
+              Frente al mínimo
+            </th>
+            <th
+              scope="col"
+              class="hidden px-3 py-3 text-right sm:table-cell"
+              i18n="@@statement.months.accumulated"
+            >
+              Acumulado
+            </th>
+            <th scope="col" class="px-5 py-3 text-right sm:px-6" i18n="@@statement.months.state">
+              Estado
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of months(); track row.month) {
+            @let state = STATES[row.state];
+            <tr
+              class="border-t border-secondary-100"
+              [class.bg-info-50]="row.state === 'current'"
+              [attr.aria-current]="row.state === 'current' ? 'date' : null"
+            >
+              <th scope="row" class="px-5 py-3 text-left font-semibold text-secondary-900 sm:px-6">
+                {{ MONTH_NAMES[row.month - 1] }}
+              </th>
+              <td class="px-3 py-3 text-right font-semibold whitespace-nowrap tabular-nums">
+                @if (row.amount === null) {
+                  <span class="text-secondary-300" aria-hidden="true">—</span>
+                } @else {
+                  <span
+                    [class.text-secondary-900]="row.state === 'paid'"
+                    [class.text-accent-700]="row.state === 'below'"
+                    >{{ row.amount | copCurrency }}</span
+                  >
+                }
+              </td>
+              <td class="hidden px-3 py-3 md:table-cell" aria-hidden="true">
+                <div class="relative h-2 rounded-full bg-secondary-100">
+                  <div
+                    class="h-full rounded-full transition-all"
+                    [class.bg-primary-500]="row.state === 'paid'"
+                    [class.bg-accent-400]="row.state === 'below'"
+                    [style.width.%]="barWidth(row.amount)"
+                  ></div>
+                  <div
+                    class="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-secondary-400"
+                    [style.left.%]="minimumMark()"
+                  ></div>
+                </div>
+              </td>
+              <td
+                class="hidden px-3 py-3 text-right whitespace-nowrap text-secondary-600 tabular-nums sm:table-cell"
+              >
+                {{ row.accumulated | copCurrency }}
+              </td>
+              <td class="px-5 py-3 text-right sm:px-6">
+                <span
+                  class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap"
+                  [class]="state.badge"
+                  >{{ state.label }}</span
+                >
+              </td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr class="border-t-2 border-secondary-200 bg-secondary-50 font-bold text-secondary-900">
+            <th scope="row" class="px-5 py-3 text-left sm:px-6" i18n="@@statement.months.total">
+              Total
+            </th>
+            <td class="px-3 py-3 text-right whitespace-nowrap tabular-nums">
+              {{ totals.total | copCurrency }}
+            </td>
+            <td class="hidden md:table-cell"></td>
+            <td class="hidden sm:table-cell"></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <footer
+      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-secondary-100 px-5 py-3 text-xs text-secondary-500 sm:px-6"
+    >
+      <span class="hidden items-center gap-1.5 md:inline-flex">
+        <span class="h-3 w-0.5 rounded-full bg-secondary-400"></span>
+        <ng-container i18n="@@statement.legend.minimum"
+          >La línea marca el mínimo mensual</ng-container
+        >
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="size-2 rounded-full bg-accent-400"></span>
+        <ng-container i18n="@@statement.legend.below">Bajo el mínimo</ng-container>
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="size-2 rounded-full bg-danger-500"></span>
+        <ng-container i18n="@@statement.legend.missing">Mes pasado sin aporte</ng-container>
+      </span>
+    </footer>
+  </section>
+</div>

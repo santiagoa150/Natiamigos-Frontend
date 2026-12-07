@@ -212,6 +212,11 @@
       100% 100%;
   }
 
+  /* Tecla, en las ayudas de teclado */
+  .kbd {
+    @apply inline-flex min-w-6 items-center justify-center rounded-md border border-secondary-200 border-b-2 bg-white px-1.5 py-0.5 font-sans text-[0.7rem] font-semibold text-secondary-700;
+  }
+
   .skeleton {
     @apply animate-pulse rounded-field bg-secondary-200/70;
   }

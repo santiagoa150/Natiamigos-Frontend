@@ -79,6 +79,7 @@ export class HttpClientAdapter {
         type: 'http',
         message: this.extractMessage(error),
         statusCode: error.status,
+        code: this.extractCode(error),
         requestId: error.headers.get('x-request-id') ?? '',
         path: error.url ?? path,
         details: error.error,
@@ -93,6 +94,11 @@ export class HttpClientAdapter {
       path,
       details: error,
     };
+  }
+
+  private extractCode(error: HttpErrorResponse): string | undefined {
+    const body = error.error as { code?: unknown } | null;
+    return typeof body?.code === 'string' ? body.code : undefined;
   }
 
   private extractMessage(error: HttpErrorResponse): string {

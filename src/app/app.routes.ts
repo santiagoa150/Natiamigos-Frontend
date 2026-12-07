@@ -19,14 +19,6 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', canActivate: [defaultModuleGuard], children: [] },
       {
-        path: 'home',
-        title: $localize`:@@routes.home.title:Inicio · Natiamigos`,
-        data: { module: 'HOME' },
-        canActivate: [moduleEnabledGuard],
-        loadComponent: () =>
-          import('./context/home/ui/page/home/home.page').then((m) => m.HomePage),
-      },
-      {
         path: 'natillera',
         title: $localize`:@@routes.natillera.title:Natillera · Natiamigos`,
         data: { module: 'NATILLERA' },
@@ -53,6 +45,36 @@ export const routes: Routes = [
         canActivate: [moduleEnabledGuard],
         loadComponent: () =>
           import('./context/client/ui/page/clients/clients.page').then((m) => m.ClientsPage),
+      },
+      {
+        path: 'clientes/:clientId',
+        title: $localize`:@@routes.clientDetail.title:Detalle del cliente · Natiamigos`,
+        data: { module: ['CLIENTS', 'CONSOLIDATED'] },
+        canActivate: [moduleEnabledGuard],
+        loadComponent: () =>
+          import('./context/client/ui/page/client-detail/client-detail.page').then(
+            (m) => m.ClientDetailPage,
+          ),
+      },
+      {
+        path: 'mis-aportes',
+        title: $localize`:@@routes.myContributions.title:Mis aportes · Natiamigos`,
+        data: { module: 'SAVINGS' },
+        canActivate: [moduleEnabledGuard],
+        loadComponent: () =>
+          import('./context/contribution/ui/page/my-contributions/my-contributions.page').then(
+            (m) => m.MyContributionsPage,
+          ),
+      },
+      {
+        path: 'consolidado',
+        title: $localize`:@@routes.consolidated.title:Consolidado · Natiamigos`,
+        data: { module: 'CONSOLIDATED' },
+        canActivate: [moduleEnabledGuard],
+        loadComponent: () =>
+          import('./context/contribution/ui/page/consolidated/consolidated.page').then(
+            (m) => m.ConsolidatedPage,
+          ),
       },
       {
         path: 'no-modules',

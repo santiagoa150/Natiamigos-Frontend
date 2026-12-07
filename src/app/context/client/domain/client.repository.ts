@@ -5,6 +5,9 @@ import { Client, ClientDraft, ClientPage, ClientQuery } from './client';
  * ClientRepository is the port to the clients API.
  */
 export abstract class ClientRepository {
+  /** Finds a client by its identifier. */
+  abstract getById(id: string): Observable<Client>;
+
   /** Lists one page of clients, ordered by name. */
   abstract search(query: ClientQuery): Observable<ClientPage>;
 

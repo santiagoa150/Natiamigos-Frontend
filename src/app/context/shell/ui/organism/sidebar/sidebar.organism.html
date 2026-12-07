@@ -1,5 +1,5 @@
 <aside
-  class="flex h-full flex-col border-r border-secondary-200/70 bg-white transition-[width] duration-300"
+  class="flex h-full flex-col overflow-hidden border-r border-secondary-200/70 bg-white transition-[width] duration-300"
   [class.w-72]="!collapsed()"
   [class.w-20]="collapsed()"
 >
@@ -9,7 +9,9 @@
       <img src="/logo-icon.svg" alt="" class="size-full" />
     </span>
     @if (!collapsed()) {
-      <span class="text-lg font-extrabold tracking-tight text-secondary-900">Natiamigos</span>
+      <span class="text-lg font-extrabold tracking-tight whitespace-nowrap text-secondary-900"
+        >Natiamigos</span
+      >
       @if (mode() === 'drawer') {
         <button type="button" class="btn-icon ml-auto" (click)="closeDrawer.emit()">
           <app-icon name="x" />
@@ -21,12 +23,17 @@
 
   <!-- Módulos -->
   <nav
-    class="flex-1 overflow-y-auto px-3 py-4"
+    class="flex-1 overflow-x-hidden overflow-y-auto px-3 py-4"
     aria-label="Módulos"
     i18n-aria-label="@@shell.sidebar.navLabel"
   >
     @if (!collapsed()) {
-      <p class="eyebrow mb-3 px-3 text-secondary-400!" i18n="@@shell.sidebar.modules">Módulos</p>
+      <p
+        class="eyebrow mb-3 px-3 whitespace-nowrap text-secondary-400!"
+        i18n="@@shell.sidebar.modules"
+      >
+        Módulos
+      </p>
     }
 
     @switch (status()) {
@@ -95,7 +102,7 @@
                   @if (collapsed()) {
                     <span class="sr-only">{{ item.label }}</span>
                   } @else {
-                    <span>{{ item.label }}</span>
+                    <span class="whitespace-nowrap">{{ item.label }}</span>
                   }
                 </a>
               </li>
@@ -128,7 +135,7 @@
         @if (collapsed()) {
           <span class="sr-only" i18n="@@shell.sidebar.expand">Expandir menú</span>
         } @else {
-          <span i18n="@@shell.sidebar.collapse">Contraer menú</span>
+          <span class="whitespace-nowrap" i18n="@@shell.sidebar.collapse">Contraer menú</span>
         }
       </button>
     }
@@ -141,7 +148,7 @@
       >
       @if (!collapsed()) {
         <div class="min-w-0 flex-1">
-          <p class="text-xs text-secondary-500" i18n="@@shell.sidebar.signedInAs">
+          <p class="text-xs whitespace-nowrap text-secondary-500" i18n="@@shell.sidebar.signedInAs">
             Sesión iniciada como
           </p>
           <p

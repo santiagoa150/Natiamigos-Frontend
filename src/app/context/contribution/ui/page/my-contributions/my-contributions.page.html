@@ -1,0 +1,97 @@
+<div class="mx-auto flex max-w-6xl flex-col gap-6">
+  @if (statement.hasValue()) {
+    @let current = statement.value();
+    <!-- Encabezado -->
+    <section
+      class="bg-brand relative overflow-hidden rounded-card px-6 py-8 text-white animate-slide-up sm:px-10"
+    >
+      <img
+        src="/logo-icon.svg"
+        alt=""
+        class="pointer-events-none absolute -right-6 -bottom-10 w-44 opacity-15 sm:w-56"
+      />
+      <p class="eyebrow text-accent-300!" i18n="@@myContributions.eyebrow">
+        Natillera {{ current.natillera.year }}
+      </p>
+      <h1
+        class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl"
+        i18n="@@myContributions.title"
+      >
+        Hola, {{ firstName() }}
+      </h1>
+      <p class="mt-3 max-w-xl text-primary-100/85" i18n="@@myContributions.text">
+        Estos son tus aportes a la natillera, mes a mes. Si algo no cuadra, avísale a la
+        administración.
+      </p>
+    </section>
+
+    <app-client-statement [statement]="current" />
+  } @else if (statement.isLoading()) {
+    <div class="flex flex-col gap-6" aria-busy="true">
+      <div class="skeleton h-44 rounded-card"></div>
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        @for (tile of [1, 2, 3, 4]; track tile) {
+          <div class="skeleton h-28 rounded-card"></div>
+        }
+      </div>
+      <div class="skeleton h-96 rounded-card"></div>
+      <span class="sr-only" i18n="@@myContributions.loading">Cargando tus aportes…</span>
+    </div>
+  } @else if (emptyReason(); as reason) {
+    <section
+      class="card flex flex-col items-center gap-3 px-6 py-14 text-center animate-slide-up"
+      role="status"
+    >
+      <span
+        class="flex size-14 items-center justify-center rounded-full bg-primary-50 text-primary-600"
+      >
+        <app-icon [name]="reason === 'noNatillera' ? 'calendar' : 'wallet'" [size]="26" />
+      </span>
+      @switch (reason) {
+        @case ('notLinked') {
+          <h1 class="text-xl font-bold text-secondary-900" i18n="@@myContributions.notLinked.title">
+            Aún no vemos tus aportes
+          </h1>
+          <p class="max-w-md text-secondary-500" i18n="@@myContributions.notLinked.text">
+            Tu usuario todavía no está vinculado a un cliente de la natillera. Cuando lo esté, verás
+            aquí los aportes de ese cliente.
+          </p>
+        }
+        @case ('noNatillera') {
+          <h1
+            class="text-xl font-bold text-secondary-900"
+            i18n="@@myContributions.noNatillera.title"
+          >
+            No hay una natillera en curso
+          </h1>
+          <p class="max-w-md text-secondary-500" i18n="@@myContributions.noNatillera.text">
+            Cuando empiece la próxima natillera vas a ver aquí tus aportes de cada mes.
+          </p>
+        }
+        @case ('notMember') {
+          <h1 class="text-xl font-bold text-secondary-900" i18n="@@myContributions.notMember.title">
+            No participas en la natillera actual
+          </h1>
+          <p class="max-w-md text-secondary-500" i18n="@@myContributions.notMember.text">
+            Si quieres unirte, habla con la administración de la natillera.
+          </p>
+        }
+      }
+    </section>
+  } @else {
+    <div class="alert alert-danger items-center" role="alert">
+      <app-icon name="circle-alert" />
+      <p class="flex-1" i18n="@@myContributions.error">
+        No pudimos cargar tus aportes. Revisa tu conexión e inténtalo de nuevo.
+      </p>
+      <button
+        type="button"
+        class="inline-flex cursor-pointer items-center gap-1.5 font-semibold hover:underline"
+        (click)="retry()"
+      >
+        <app-icon name="refresh-cw" [size]="16" />
+        <span i18n="@@myContributions.retry">Reintentar</span>
+      </button>
+    </div>
+  }
+</div>

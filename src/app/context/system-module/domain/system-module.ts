@@ -2,7 +2,7 @@
  * SystemModule is a functional area of the application, as returned by the API.
  */
 export interface SystemModule {
-  /** Stable key in uppercase English, e.g. "HOME". */
+  /** Stable key in uppercase English, e.g. "NATILLERA". */
   readonly name: string;
   /** Kebab-case icon key, resolved against the shared icon registry. */
   readonly icon: string;

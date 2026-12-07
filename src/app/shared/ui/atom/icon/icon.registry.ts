@@ -32,12 +32,6 @@ const line = (x1: number, y1: number, x2: number, y2: number): IconNode => ({
  * Unknown keys fall back to FALLBACK_ICON.
  */
 export const ICONS: Readonly<Record<string, readonly IconNode[]>> = {
-  home: [
-    path('M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8'),
-    path(
-      'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
-    ),
-  ],
   'log-out': [
     path('m16 17 5-5-5-5'),
     path('M21 12H9'),
@@ -85,19 +79,6 @@ export const ICONS: Readonly<Record<string, readonly IconNode[]>> = {
   'trending-up': [
     { tag: 'polyline', points: '22 7 13.5 15.5 8.5 10.5 2 17' },
     { tag: 'polyline', points: '16 7 22 7 22 13' },
-  ],
-  'shield-check': [
-    path(
-      'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z',
-    ),
-    path('m9 12 2 2 4-4'),
-  ],
-  lightbulb: [
-    path(
-      'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5',
-    ),
-    path('M9 18h6'),
-    path('M10 22h4'),
   ],
   'layout-grid': [
     rect(3, 3, 7, 7, 1),
@@ -167,6 +148,13 @@ export const ICONS: Readonly<Record<string, readonly IconNode[]>> = {
     path('M21 3v5h-5'),
     path('M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16'),
     path('M8 16H3v5'),
+  ],
+  sheet: [
+    rect(3, 3, 18, 18, 2),
+    line(3, 9, 21, 9),
+    line(3, 15, 21, 15),
+    line(9, 9, 9, 21),
+    line(15, 9, 15, 21),
   ],
   'piggy-bank': [
     path(

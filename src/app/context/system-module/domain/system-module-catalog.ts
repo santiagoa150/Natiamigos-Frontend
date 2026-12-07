@@ -12,7 +12,11 @@ export interface ModuleCatalogEntry {
  * To add a module: create its page, its route (with `data: { module: '<NAME>' }`) and its entry here.
  */
 export const MODULE_CATALOG: Readonly<Record<string, ModuleCatalogEntry>> = {
-  HOME: { route: '/home', label: $localize`:@@systemModule.home.label:Inicio` },
   NATILLERA: { route: '/natillera', label: $localize`:@@systemModule.natillera.label:Natillera` },
   CLIENTS: { route: '/clientes', label: $localize`:@@systemModule.clients.label:Clientes` },
+  CONSOLIDATED: {
+    route: '/consolidado',
+    label: $localize`:@@systemModule.consolidated.label:Consolidado`,
+  },
+  SAVINGS: { route: '/mis-aportes', label: $localize`:@@systemModule.savings.label:Mis aportes` },
 };
