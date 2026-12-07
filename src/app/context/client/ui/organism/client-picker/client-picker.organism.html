@@ -1,0 +1,263 @@
+<div class="flex flex-col gap-4" [attr.aria-describedby]="describedBy()">
+  <!-- Vista y registro -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div
+      class="inline-flex rounded-field bg-secondary-100 p-1 text-sm font-semibold"
+      role="group"
+      i18n-aria-label="@@client.picker.views"
+      aria-label="Qué clientes mostrar"
+    >
+      <button
+        type="button"
+        class="cursor-pointer rounded-lg px-3 py-1.5 transition"
+        [class]="
+          view() === 'all'
+            ? 'bg-white text-secondary-900 shadow-xs'
+            : 'text-secondary-500 hover:text-secondary-800'
+        "
+        [attr.aria-pressed]="view() === 'all'"
+        (click)="view.set('all')"
+        i18n="@@client.picker.viewAll"
+      >
+        Todos
+      </button>
+      <button
+        type="button"
+        class="cursor-pointer rounded-lg px-3 py-1.5 transition"
+        [class]="
+          view() === 'selected'
+            ? 'bg-white text-secondary-900 shadow-xs'
+            : 'text-secondary-500 hover:text-secondary-800'
+        "
+        [attr.aria-pressed]="view() === 'selected'"
+        (click)="view.set('selected')"
+        i18n="@@client.picker.viewSelected"
+      >
+        Elegidos ({{ count() }})
+      </button>
+    </div>
+    @if (!creating()) {
+      <button
+        type="button"
+        class="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-primary-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="disabled()"
+        (click)="creating.set(true)"
+      >
+        <app-icon name="user-plus" [size]="16" />
+        <span i18n="@@client.picker.register">Registrar cliente</span>
+      </button>
+    }
+  </div>
+
+  @if (creating()) {
+    <div class="rounded-field border border-primary-200 bg-primary-50/50 p-4 animate-slide-up">
+      <p class="mb-3 text-sm font-bold text-secondary-900" i18n="@@client.picker.newTitle">
+        Nuevo cliente
+      </p>
+      <p class="-mt-2 mb-3 text-xs text-secondary-500" i18n="@@client.picker.newHint">
+        Al guardarlo queda elegido para esta natillera.
+      </p>
+      <app-client-form
+        idPrefix="picker-client"
+        (created)="onCreated($event)"
+        (cancelled)="creating.set(false)"
+      />
+    </div>
+  }
+
+  <!-- Buscador -->
+  <div class="relative">
+    <app-icon
+      name="search"
+      [size]="18"
+      class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-secondary-400"
+    />
+    <input
+      id="client-picker-search"
+      type="search"
+      class="input pl-11"
+      autocomplete="off"
+      placeholder="Buscar por nombre o teléfono"
+      i18n-placeholder="@@client.picker.searchPlaceholder"
+      i18n-aria-label="@@client.picker.searchLabel"
+      aria-label="Buscar clientes"
+      [value]="searchText()"
+      (input)="searchText.set($any($event.target).value)"
+    />
+  </div>
+
+  <!-- Lista -->
+  @if (view() === 'all') {
+    @if (failed() && !loading()) {
+      <div class="alert alert-danger items-center" role="alert">
+        <app-icon name="circle-alert" />
+        <p class="flex-1" i18n="@@client.picker.error">No pudimos cargar los clientes.</p>
+        <button
+          type="button"
+          class="inline-flex cursor-pointer items-center gap-1.5 font-semibold hover:underline"
+          (click)="retry()"
+        >
+          <app-icon name="refresh-cw" [size]="16" />
+          <span i18n="@@client.picker.retry">Reintentar</span>
+        </button>
+      </div>
+    } @else if (shownPage(); as page) {
+      @if (page.items.length > 0) {
+        <ul
+          class="divide-y divide-secondary-100 overflow-hidden rounded-field border border-secondary-200 transition-opacity"
+          [class.opacity-60]="loading()"
+          [attr.aria-busy]="loading()"
+        >
+          @for (client of page.items; track client.id) {
+            <ng-container *ngTemplateOutlet="row; context: { $implicit: client }"></ng-container>
+          }
+        </ul>
+        @if (pageCount() > 1) {
+          <div class="flex items-center justify-between gap-3 text-sm text-secondary-500">
+            <span i18n="@@client.picker.page">Página {{ page.page }} de {{ pageCount() }}</span>
+            <div class="flex gap-1">
+              <button
+                type="button"
+                class="btn-icon size-9!"
+                [disabled]="page.page <= 1 || loading()"
+                (click)="previousPage()"
+                i18n-aria-label="@@client.picker.previous"
+                aria-label="Página anterior"
+              >
+                <app-icon name="chevron-left" [size]="18" />
+              </button>
+              <button
+                type="button"
+                class="btn-icon size-9!"
+                [disabled]="page.page >= pageCount() || loading()"
+                (click)="nextPage()"
+                i18n-aria-label="@@client.picker.next"
+                aria-label="Página siguiente"
+              >
+                <app-icon name="chevron-right" [size]="18" />
+              </button>
+            </div>
+          </div>
+        }
+      } @else if (search()) {
+        <p
+          class="rounded-field border border-dashed border-secondary-200 px-4 py-6 text-center text-sm text-secondary-500"
+          i18n="@@client.picker.noMatches"
+        >
+          Ningún cliente coincide con «{{ search() }}».
+        </p>
+      } @else {
+        <p
+          class="rounded-field border border-dashed border-secondary-200 px-4 py-6 text-center text-sm text-secondary-500"
+          i18n="@@client.picker.empty"
+        >
+          Aún no hay clientes registrados. Registra el primero con «Registrar cliente».
+        </p>
+      }
+    } @else {
+      <div class="flex flex-col gap-2" aria-busy="true">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="skeleton h-14"></div>
+        }
+      </div>
+    }
+  } @else {
+    @if (selectedShown().length > 0) {
+      <ul
+        class="max-h-[26rem] divide-y divide-secondary-100 overflow-y-auto rounded-field border border-secondary-200"
+      >
+        @for (client of selectedShown(); track client.id) {
+          <ng-container *ngTemplateOutlet="row; context: { $implicit: client }"></ng-container>
+        }
+      </ul>
+      <button
+        type="button"
+        class="self-start text-sm font-semibold text-danger-600 hover:underline disabled:opacity-50"
+        [disabled]="disabled()"
+        (click)="removeAll()"
+        i18n="@@client.picker.removeAll"
+      >
+        Quitar todos
+      </button>
+    } @else {
+      <p
+        class="rounded-field border border-dashed border-secondary-200 px-4 py-6 text-center text-sm text-secondary-500"
+      >
+        @if (count() === 0) {
+          <ng-container i18n="@@client.picker.noneSelected"
+            >Aún no has elegido clientes. Márcalos en «Todos».</ng-container
+          >
+        } @else {
+          <ng-container i18n="@@client.picker.noSelectedMatches"
+            >Ningún cliente elegido coincide con «{{ search() }}».</ng-container
+          >
+        }
+      </p>
+    }
+  }
+
+  <!-- Cupo -->
+  <div class="flex flex-col gap-2">
+    <div class="flex items-baseline justify-between gap-3 text-sm">
+      <span class="font-semibold text-secondary-800">
+        @if (limit(); as limit) {
+          <ng-container i18n="@@client.picker.countOfLimit"
+            >{{ count() }} de {{ limit }} clientes</ng-container
+          >
+        } @else {
+          <ng-container i18n="@@client.picker.count">{count(), plural,
+            =1 {1 cliente elegido}
+            other {{{ count() }} clientes elegidos}
+          }</ng-container>
+        }
+      </span>
+      @if (full() && count() === limit()) {
+        <span class="text-xs text-secondary-500" i18n="@@client.picker.full"
+          >Llegaste al límite. Súbelo para elegir más.</span
+        >
+      }
+    </div>
+    @if (limit()) {
+      <div class="h-1.5 overflow-hidden rounded-full bg-secondary-100" aria-hidden="true">
+        <div
+          class="h-full rounded-full transition-all"
+          [class]="count() > (limit() ?? 0) ? 'bg-danger-500' : 'bg-primary-500'"
+          [style.width.%]="progress()"
+        ></div>
+      </div>
+    }
+  </div>
+</div>
+
+<ng-template #row let-client>
+  @let checked = selectedIds().has(client.id);
+  @let blocked = disabled() || (!checked && full());
+  <li>
+    <label
+      class="flex items-center gap-3 px-4 py-3 transition"
+      [class]="blocked ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-secondary-50'"
+      [class.bg-primary-50]="checked"
+    >
+      <input
+        type="checkbox"
+        class="checkbox"
+        [checked]="checked"
+        [disabled]="blocked"
+        (change)="toggle(client)"
+      />
+      <span
+        class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-700"
+        aria-hidden="true"
+        >{{ client.name | initials }}</span
+      >
+      <span class="flex min-w-0 flex-col">
+        <span class="truncate font-semibold text-secondary-900">{{ client.name }}</span>
+        @if (client.phone) {
+          <span class="text-xs text-secondary-500 tabular-nums">{{ client.phone | phone }}</span>
+        } @else {
+          <span class="text-xs text-secondary-400" i18n="@@client.noPhone">Sin teléfono</span>
+        }
+      </span>
+    </label>
+  </li>
+</ng-template>

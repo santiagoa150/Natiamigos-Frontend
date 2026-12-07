@@ -1,0 +1,119 @@
+<div class="flex flex-col gap-4" [formGroup]="form">
+  <div class="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+    <div class="flex flex-col gap-1.5">
+      <label [for]="idPrefix() + '-name'" class="label" i18n="@@client.form.name">Nombre</label>
+      <input
+        #nameInput
+        type="text"
+        class="input"
+        formControlName="name"
+        autocomplete="off"
+        maxlength="100"
+        placeholder="Ej.: María Gómez"
+        i18n-placeholder="@@client.form.namePlaceholder"
+        [id]="idPrefix() + '-name'"
+        [class.input-invalid]="errorOf('name')"
+        [attr.aria-invalid]="errorOf('name') !== null"
+        [attr.aria-describedby]="idPrefix() + '-name-error'"
+        (keydown.enter)="submitOnEnter($event)"
+      />
+      <p [id]="idPrefix() + '-name-error'" class="field-error">{{ errorOf('name') }}</p>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label [for]="idPrefix() + '-phone'" class="label">
+        <ng-container i18n="@@client.form.phone">Teléfono</ng-container>
+        <span class="ml-1 font-normal text-secondary-400" i18n="@@client.form.optional"
+          >(opcional)</span
+        >
+      </label>
+      <input
+        type="tel"
+        class="input tabular-nums"
+        formControlName="phone"
+        autocomplete="off"
+        inputmode="tel"
+        maxlength="20"
+        placeholder="Ej.: 300 123 4567"
+        i18n-placeholder="@@client.form.phonePlaceholder"
+        [id]="idPrefix() + '-phone'"
+        [class.input-invalid]="errorOf('phone')"
+        [attr.aria-invalid]="errorOf('phone') !== null"
+        [attr.aria-describedby]="idPrefix() + '-phone-error'"
+        (keydown.enter)="submitOnEnter($event)"
+      />
+      <p [id]="idPrefix() + '-phone-error'" class="field-error">{{ errorOf('phone') }}</p>
+    </div>
+  </div>
+
+  @if (joinOffer(); as offer) {
+    <label
+      class="-mt-2 flex items-start gap-3 rounded-field border px-4 py-3 text-sm transition"
+      [class]="
+        offer.full
+          ? 'cursor-not-allowed border-secondary-200 bg-secondary-50 text-secondary-500'
+          : 'cursor-pointer border-primary-200 bg-primary-50/60 text-secondary-800 hover:bg-primary-50'
+      "
+    >
+      <input
+        type="checkbox"
+        class="checkbox mt-0.5"
+        [checked]="joinNatillera()"
+        [disabled]="offer.full"
+        (change)="joinNatillera.set($any($event.target).checked)"
+      />
+      <span class="flex flex-col gap-0.5">
+        <span class="font-semibold" i18n="@@client.form.join"
+          >Agregarlo a la natillera {{ offer.year }}</span
+        >
+        @if (offer.full) {
+          <span class="text-xs" i18n="@@client.form.joinFull"
+            >La natillera {{ offer.year }} ya tiene el máximo de clientes.</span
+          >
+        } @else {
+          <span class="text-xs text-secondary-500" i18n="@@client.form.joinHint"
+            >Queda participando en la natillera activa en cuanto lo guardes.</span
+          >
+        }
+      </span>
+    </label>
+  }
+
+  <div aria-live="assertive">
+    @if (errorMessage(); as message) {
+      <div class="alert alert-danger animate-shake" role="alert">
+        <app-icon name="circle-alert" [size]="18" class="mt-px" />
+        <p>{{ message }}</p>
+      </div>
+    }
+  </div>
+
+  <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button
+      type="button"
+      class="btn btn-ghost"
+      (click)="cancelled.emit()"
+      i18n="@@client.form.cancel"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="submitting() || !canSave()"
+      (click)="submit()"
+    >
+      @if (submitting()) {
+        <app-icon name="loader" [size]="18" class="animate-spin" />
+        <span i18n="@@client.form.submitting">Guardando…</span>
+      } @else {
+        @if (client()) {
+          <app-icon name="check" [size]="18" />
+          <span i18n="@@client.form.submitChanges">Guardar cambios</span>
+        } @else {
+          <app-icon name="user-plus" [size]="18" />
+          <span i18n="@@client.form.submit">Guardar cliente</span>
+        }
+      }
+    </button>
+  </div>
+</div>

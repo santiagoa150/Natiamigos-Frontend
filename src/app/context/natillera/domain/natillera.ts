@@ -20,7 +20,8 @@ export interface Natillera extends NatilleraDraft {
 }
 
 /**
- * NatilleraDraft is the data needed to start a natillera: its year and its terms.
+ * NatilleraDraft is the data needed to start a natillera: its year, its terms and the clients that
+ * take part in it.
  */
 export interface NatilleraDraft {
   readonly year: number;
@@ -34,4 +35,8 @@ export interface NatilleraDraft {
   readonly latePenaltyPerWeek: number;
   /** Interest charged on loans, as a monthly percentage. */
   readonly loanInterestPercentage: number;
+  /** The most clients the natillera can have. */
+  readonly clientLimit: number;
+  /** The clients that take part in the natillera: at least one and at most the limit. */
+  readonly clientIds: readonly string[];
 }

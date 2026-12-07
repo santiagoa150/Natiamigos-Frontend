@@ -18,4 +18,17 @@ export class HttpNatilleraRepository extends NatilleraRepository {
   create(draft: NatilleraDraft): Observable<Natillera> {
     return this.http.post<Natillera>('/natilleras', draft);
   }
+
+  addClientToActive(clientId: string): Observable<Natillera> {
+    return this.http.put<Natillera>(
+      `/natilleras/active/clients/${encodeURIComponent(clientId)}`,
+      {},
+    );
+  }
+
+  removeClientFromActive(clientId: string): Observable<Natillera> {
+    return this.http.delete<Natillera>(
+      `/natilleras/active/clients/${encodeURIComponent(clientId)}`,
+    );
+  }
 }

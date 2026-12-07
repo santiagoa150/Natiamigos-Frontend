@@ -29,6 +29,7 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "allowedCommonJsDependencies": ["exceljs"],
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {

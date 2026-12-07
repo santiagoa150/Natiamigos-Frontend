@@ -11,6 +11,14 @@ import { SystemModuleRepository } from './context/system-module/domain/system-mo
 import { HttpSystemModuleRepository } from './context/system-module/infra/adapter/http/http-system-module.repository';
 import { NatilleraRepository } from './context/natillera/domain/natillera.repository';
 import { HttpNatilleraRepository } from './context/natillera/infra/adapter/http/http-natillera.repository';
+import { ClientRepository } from './context/client/domain/client.repository';
+import { HttpClientRepository } from './context/client/infra/adapter/http/http-client.repository';
+import {
+  ClientListExporter,
+  ClientListPrinter,
+} from './context/client/domain/client-list-exporter';
+import { ExcelClientListExporter } from './context/client/infra/adapter/excel/excel-client-list.exporter';
+import { BrowserClientListPrinter } from './context/client/infra/adapter/print/browser-client-list.printer';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,5 +29,8 @@ export const appConfig: ApplicationConfig = {
     { provide: AuthRepository, useClass: HttpAuthRepository },
     { provide: SystemModuleRepository, useClass: HttpSystemModuleRepository },
     { provide: NatilleraRepository, useClass: HttpNatilleraRepository },
+    { provide: ClientRepository, useClass: HttpClientRepository },
+    { provide: ClientListExporter, useClass: ExcelClientListExporter },
+    { provide: ClientListPrinter, useClass: BrowserClientListPrinter },
   ],
 };

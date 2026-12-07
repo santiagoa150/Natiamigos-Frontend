@@ -90,6 +90,36 @@ export class NatilleraStore {
     );
   }
 
+  /**
+   * Adds a client to the current natillera. Only that client is marked once saved, so answers that
+   * arrive out of order do not undo other changes made meanwhile.
+   */
+  addClient(clientId: string): Observable<Natillera> {
+    return this.repository.addClientToActive(clientId).pipe(tap(() => this.clientJoined(clientId)));
+  }
+
+  /** Removes a client from the current natillera; like addClient, only that client is unmarked. */
+  removeClient(clientId: string): Observable<Natillera> {
+    return this.repository
+      .removeClientFromActive(clientId)
+      .pipe(tap(() => this.changeCurrentClients((ids) => ids.filter((id) => id !== clientId))));
+  }
+
+  /** Marks a client that joined the current natillera somewhere else, e.g. when it was registered. */
+  clientJoined(clientId: string): void {
+    this.changeCurrentClients((ids) => (ids.includes(clientId) ? ids : [...ids, clientId]));
+  }
+
+  private changeCurrentClients(change: (ids: readonly string[]) => readonly string[]): void {
+    this.natilleras.update((natilleras) =>
+      natilleras.map((natillera) =>
+        natillera.status === 'ACTIVE'
+          ? { ...natillera, clientIds: change(natillera.clientIds) }
+          : natillera,
+      ),
+    );
+  }
+
   /** Whether a natillera already exists for the given year. */
   hasYear(year: number): boolean {
     return this.natilleras().some((natillera) => natillera.year === year);

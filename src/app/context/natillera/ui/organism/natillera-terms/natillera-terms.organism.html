@@ -122,4 +122,39 @@
       </p>
     </dd>
   </div>
+
+  <div class="card flex flex-col p-6 animate-slide-up [animation-delay:300ms]">
+    <dt class="flex items-center gap-3">
+      <span
+        class="flex size-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600"
+      >
+        <app-icon name="users" />
+      </span>
+      <span class="text-sm font-semibold text-secondary-600" i18n="@@natillera.terms.clients.label"
+        >Clientes</span
+      >
+    </dt>
+    <dd class="mt-4 flex flex-1 flex-col">
+      <p class="text-3xl font-extrabold tracking-tight text-secondary-900">
+        {{ natillera().clientIds.length }}
+        <span
+          class="text-base font-semibold text-secondary-400"
+          i18n="@@natillera.terms.clients.limit"
+          >de {{ natillera().clientLimit }} posibles</span
+        >
+      </p>
+      <p class="mt-1.5 text-sm text-secondary-500" i18n="@@natillera.terms.clients.hint">
+        Las personas que participan y lo máximo que admite la natillera.
+      </p>
+      @if (showClientsLink()) {
+        <a
+          routerLink="/clientes"
+          class="mt-auto inline-flex items-center gap-1.5 self-start pt-4 text-sm font-semibold text-primary-700 hover:underline"
+        >
+          <span i18n="@@natillera.terms.clients.link">Ver clientes</span>
+          <app-icon name="arrow-right" [size]="16" />
+        </a>
+      }
+    </dd>
+  </div>
 </dl>

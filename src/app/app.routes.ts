@@ -47,6 +47,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'clientes',
+        title: $localize`:@@routes.clients.title:Clientes · Natiamigos`,
+        data: { module: 'CLIENTS' },
+        canActivate: [moduleEnabledGuard],
+        loadComponent: () =>
+          import('./context/client/ui/page/clients/clients.page').then((m) => m.ClientsPage),
+      },
+      {
         path: 'no-modules',
         title: $localize`:@@routes.noModules.title:Sin módulos · Natiamigos`,
         loadComponent: () =>

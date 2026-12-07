@@ -116,6 +116,41 @@ export const ICONS: Readonly<Record<string, readonly IconNode[]>> = {
   ],
   plus: [path('M5 12h14'), path('M12 5v14')],
   check: [path('M20 6 9 17l-5-5')],
+  'circle-check': [circle(12, 12, 10), path('m9 12 2 2 4-4')],
+  'chevron-right': [path('m9 18 6-6-6-6')],
+  search: [circle(11, 11, 8), path('m21 21-4.3-4.3')],
+  'file-spreadsheet': [
+    path('M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'),
+    path('M14 2v4a2 2 0 0 0 2 2h4'),
+    path('M8 13h2'),
+    path('M14 13h2'),
+    path('M8 17h2'),
+    path('M14 17h2'),
+  ],
+  'list-checks': [
+    path('m3 17 2 2 4-4'),
+    path('m3 7 2 2 4-4'),
+    path('M13 6h8'),
+    path('M13 12h8'),
+    path('M13 18h8'),
+  ],
+  printer: [
+    path('M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2'),
+    path('M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6'),
+    rect(6, 14, 12, 8, 1),
+  ],
+  pencil: [
+    path(
+      'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z',
+    ),
+    path('m15 5 4 4'),
+  ],
+  'user-plus': [
+    path('M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'),
+    circle(9, 7, 4),
+    line(19, 8, 19, 14),
+    line(22, 11, 16, 11),
+  ],
   wallet: [
     path(
       'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1',
