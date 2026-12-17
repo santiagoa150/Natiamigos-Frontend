@@ -1,23 +1,6 @@
 import { formatPhone } from '../../../domain/client';
 import { ClientList } from '../../../domain/client-list-exporter';
 
-/**
- * The theme colors (src/styles.css) used by the downloaded and printed client lists, so they look
- * like the app.
- */
-export const CLIENT_LIST_COLORS = {
-  primary50: '#effaf5',
-  primary100: '#d8f3e6',
-  primary600: '#1a7d5f',
-  primary800: '#145140',
-  accent400: '#f4b52c',
-  secondary200: '#dce3e0',
-  secondary500: '#6b7a74',
-  secondary700: '#414c48',
-  secondary900: '#1b211f',
-  white: '#ffffff',
-} as const;
-
 /** One client of the list, as it is written. */
 export interface ClientListRow {
   readonly number: number;

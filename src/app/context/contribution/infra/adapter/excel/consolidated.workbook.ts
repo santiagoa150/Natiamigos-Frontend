@@ -1,58 +1,21 @@
-import type { Borders, Fill, Font, Workbook, Worksheet } from 'exceljs';
+import type { Workbook, Worksheet } from 'exceljs';
+import {
+  EXCEL_COLOR as COLOR,
+  excelBand,
+  excelFill as fill,
+  excelFont as font,
+  excelGrid as grid,
+  excelSheetOptions,
+} from '../../../../../shared/infra/adapter/excel/excel-style';
 import { MONTHS, rowTotal, monthTotals } from '../../../domain/consolidated';
 import { ConsolidatedExport } from '../../../domain/consolidated-exporter';
+import { MONTH_NAMES } from '../../../ui/month-names';
 
-/** The theme colors (src/styles.css) in the ARGB form Excel uses. */
-const COLOR = {
-  primary50: 'FFEFFAF5',
-  primary100: 'FFD8F3E6',
-  primary600: 'FF1A7D5F',
-  primary800: 'FF145140',
-  accent50: 'FFFEFAEC',
-  accent400: 'FFF4B52C',
-  accent700: 'FFAD4F0F',
-  secondary100: 'FFEDF1EF',
-  secondary200: 'FFDCE3E0',
-  secondary500: 'FF6B7A74',
-  secondary700: 'FF414C48',
-  secondary900: 'FF1B211F',
-  white: 'FFFFFFFF',
-} as const;
-
-const FONT = 'Calibri';
 const HEADER_ROW = 5;
 const FIRST_MONTH_COLUMN = 3;
 const TOTAL_COLUMN = FIRST_MONTH_COLUMN + MONTHS.length;
 /** Accounting format, as the natillera's own sheet: "$" on the left and the pesos on the right. */
 const PESOS = '_-"$"* #,##0_-;-"$"* #,##0_-;_-"$"* "-"_-;_-@_-';
-
-const MONTH_NAMES = [
-  'ENERO',
-  'FEBRERO',
-  'MARZO',
-  'ABRIL',
-  'MAYO',
-  'JUNIO',
-  'JULIO',
-  'AGOSTO',
-  'SEPTIEMBRE',
-  'OCTUBRE',
-  'NOVIEMBRE',
-];
-
-const fill = (argb: string): Fill => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
-const font = (argb: string, extra: Partial<Font> = {}): Partial<Font> => ({
-  name: FONT,
-  size: 11,
-  color: { argb },
-  ...extra,
-});
-const grid = (argb: string): Partial<Borders> => ({
-  top: { style: 'thin', color: { argb } },
-  bottom: { style: 'thin', color: { argb } },
-  left: { style: 'thin', color: { argb } },
-  right: { style: 'thin', color: { argb } },
-});
 
 /** The letter of a column of the sheet, e.g. 3 → "C". */
 const letter = (column: number): string => String.fromCharCode(64 + column);
@@ -71,21 +34,17 @@ export function consolidatedFileName(ledger: ConsolidatedExport): string {
  */
 export function writeConsolidated(workbook: Workbook, ledger: ConsolidatedExport): Worksheet {
   const year = ledger.natilleraYear;
-  const sheet = workbook.addWorksheet(`Consolidado ${year}`, {
-    properties: { tabColor: { argb: COLOR.primary600 }, defaultRowHeight: 20 },
-    views: [{ state: 'frozen', xSplit: 2, ySplit: HEADER_ROW, showGridLines: false }],
-    pageSetup: {
-      paperSize: 9,
+  const sheet = workbook.addWorksheet(
+    `Consolidado ${year}`,
+    excelSheetOptions({
+      headerRow: HEADER_ROW,
+      frozenColumns: 2,
       orientation: 'landscape',
-      fitToPage: true,
-      fitToWidth: 1,
-      fitToHeight: 0,
-      horizontalCentered: true,
-      printTitlesRow: `${HEADER_ROW}:${HEADER_ROW}`,
-      margins: { left: 0.2, right: 0.2, top: 0.3, bottom: 0.4, header: 0.15, footer: 0.15 },
-    },
-    headerFooter: { oddFooter: `&L&8Natiamigos · Natillera ${year}&R&8Página &P de &N` },
-  });
+      sideMargin: 0.2,
+      defaultRowHeight: 20,
+      footer: `Natiamigos · Natillera ${year}`,
+    }),
+  );
   sheet.columns = [
     { width: 6 },
     { width: 36 },
@@ -93,12 +52,8 @@ export function writeConsolidated(workbook: Workbook, ledger: ConsolidatedExport
     { width: 16 },
   ];
 
-  const band = (row: number, height: number, argb: string) => {
-    sheet.mergeCells(row, 1, row, TOTAL_COLUMN);
-    sheet.getRow(row).height = height;
-    sheet.getCell(row, 1).fill = fill(argb);
-    return sheet.getCell(row, 1);
-  };
+  const band = (row: number, height: number, argb: string) =>
+    excelBand(sheet, row, TOTAL_COLUMN, height, argb);
 
   const title = band(1, 34, COLOR.primary800);
   title.value = `Natillera ${year}`;
@@ -117,7 +72,12 @@ export function writeConsolidated(workbook: Workbook, ledger: ConsolidatedExport
 
   // Header
   const header = sheet.getRow(HEADER_ROW);
-  header.values = ['N.º', 'NATILLERA INTEGRANTES', ...MONTH_NAMES, 'TOTAL'];
+  header.values = [
+    'N.º',
+    'NATILLERA INTEGRANTES',
+    ...MONTH_NAMES.map((name) => name.toLocaleUpperCase('es')),
+    'TOTAL',
+  ];
   header.height = 26;
   header.eachCell((cell, column) => {
     const isTotal = column === TOTAL_COLUMN;

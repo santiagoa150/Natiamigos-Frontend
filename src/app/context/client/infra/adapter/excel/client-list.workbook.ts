@@ -1,29 +1,17 @@
-import type { Borders, Fill, Font, Workbook, Worksheet } from 'exceljs';
+import type { Workbook, Worksheet } from 'exceljs';
+import {
+  EXCEL_COLOR as COLOR,
+  excelBand,
+  excelBottomBorder as bottomBorder,
+  excelFill as fill,
+  excelFont as font,
+  excelSheetOptions,
+} from '../../../../../shared/infra/adapter/excel/excel-style';
 import { ClientList } from '../../../domain/client-list-exporter';
-import { CLIENT_LIST_COLORS, clientListContent } from '../list/client-list.content';
+import { clientListContent } from '../list/client-list.content';
 
-/** The theme colors in the ARGB form Excel uses. */
-const COLOR = Object.fromEntries(
-  Object.entries(CLIENT_LIST_COLORS).map(([name, hex]) => [
-    name,
-    `FF${hex.slice(1).toUpperCase()}`,
-  ]),
-) as Record<keyof typeof CLIENT_LIST_COLORS, string>;
-
-const FONT = 'Calibri';
 const COLUMNS = 4;
 const HEADER_ROW = 6;
-
-const fill = (argb: string): Fill => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
-const font = (argb: string, extra: Partial<Font> = {}): Partial<Font> => ({
-  name: FONT,
-  size: 11,
-  color: { argb },
-  ...extra,
-});
-const bottomBorder = (argb: string, style: 'thin' | 'medium' = 'thin'): Partial<Borders> => ({
-  bottom: { style, color: { argb } },
-});
 
 /**
  * Writes the client list of a natillera into a new sheet of the workbook: a title band in the brand
@@ -32,23 +20,16 @@ const bottomBorder = (argb: string, style: 'thin' | 'medium' = 'thin'): Partial<
  */
 export function writeClientList(workbook: Workbook, list: ClientList): Worksheet {
   const content = clientListContent(list);
-  const sheet = workbook.addWorksheet(content.title, {
-    properties: { tabColor: { argb: COLOR.primary600 }, defaultRowHeight: 22 },
-    views: [{ state: 'frozen', ySplit: HEADER_ROW, showGridLines: false }],
-    pageSetup: {
-      paperSize: 9,
+  const sheet = workbook.addWorksheet(
+    content.title,
+    excelSheetOptions({
+      headerRow: HEADER_ROW,
       orientation: 'portrait',
-      fitToPage: true,
-      fitToWidth: 1,
-      fitToHeight: 0,
-      horizontalCentered: true,
-      printTitlesRow: `${HEADER_ROW}:${HEADER_ROW}`,
-      margins: { left: 0.25, right: 0.25, top: 0.3, bottom: 0.4, header: 0.15, footer: 0.15 },
-    },
-    headerFooter: {
-      oddFooter: `&L&8${content.footer}&R&8Página &P de &N`,
-    },
-  });
+      sideMargin: 0.25,
+      defaultRowHeight: 22,
+      footer: content.footer,
+    }),
+  );
   sheet.columns = [
     { key: 'number', width: 8 },
     { key: 'name', width: 42 },
@@ -56,12 +37,8 @@ export function writeClientList(workbook: Workbook, list: ClientList): Worksheet
     { key: 'notes', width: 38 },
   ];
 
-  const band = (row: number, height: number, argb: string) => {
-    sheet.mergeCells(row, 1, row, COLUMNS);
-    sheet.getRow(row).height = height;
-    sheet.getCell(row, 1).fill = fill(argb);
-    return sheet.getCell(row, 1);
-  };
+  const band = (row: number, height: number, argb: string) =>
+    excelBand(sheet, row, COLUMNS, height, argb);
 
   // Title band
   const title = band(1, 36, COLOR.primary800);

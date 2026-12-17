@@ -1,5 +1,6 @@
 import { ClientList } from '../../../domain/client-list-exporter';
-import { CLIENT_LIST_COLORS as C, clientListContent } from '../list/client-list.content';
+import { THEME_COLORS as C } from '../../../../../shared/ui/theme/theme-colors';
+import { clientListContent } from '../list/client-list.content';
 
 /**
  * The print styles: the same title band, table and colors as the Excel file, on A4 paper with small
