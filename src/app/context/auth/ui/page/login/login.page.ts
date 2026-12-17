@@ -15,6 +15,8 @@ function loginErrorMessage(error: AppError): string {
   switch (error.statusCode) {
     case 401:
       return $localize`:@@auth.login.error.credentials:El correo o la contraseña no son correctos. Revisa los datos e inténtalo de nuevo.`;
+    case 403:
+      return $localize`:@@auth.login.error.inactive:Tu usuario está desactivado. Habla con el administrador de la natillera para volver a entrar.`;
     case 429:
       return $localize`:@@auth.login.error.tooMany:Hiciste demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo.`;
     case 0:

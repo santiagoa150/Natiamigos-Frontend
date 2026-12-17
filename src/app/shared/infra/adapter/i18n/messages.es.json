@@ -36,6 +36,7 @@
     "auth.login.submit": "Ingresar",
     "auth.login.noAccount": " ¿Aún no tienes cuenta? Pídele a la administración de tu natillera que te registre. ",
     "auth.login.error.credentials": "El correo o la contraseña no son correctos. Revisa los datos e inténtalo de nuevo.",
+    "auth.login.error.inactive": "Tu usuario está desactivado. Habla con el administrador de la natillera para volver a entrar.",
     "auth.login.error.tooMany": "Hiciste demasiados intentos seguidos. Espera un minuto y vuelve a intentarlo.",
     "auth.login.error.network": "No pudimos conectarnos con el servidor. Revisa tu conexión a internet.",
     "auth.login.error.invalid": "Revisa que el correo esté bien escrito.",
