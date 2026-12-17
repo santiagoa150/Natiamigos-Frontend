@@ -1,9 +1,12 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideClientHydration } from '@angular/platform-browser';
 
 import { routes } from './app.routes';
+import { ErrorReporter } from './shared/domain/error/error-reporter';
+import { ConsoleErrorReporter } from './shared/infra/adapter/console/console-error-reporter';
+import { ReportingErrorHandler } from './shared/infra/adapter/console/reporting-error-handler';
 import { AuthRepository } from './context/auth/domain/auth.repository';
 import { HttpAuthRepository } from './context/auth/infra/adapter/http/http-auth.repository';
 import { authInterceptor } from './context/auth/infra/adapter/http/auth.interceptor';
@@ -27,6 +30,8 @@ import { ExcelConsolidatedExporter } from './context/contribution/infra/adapter/
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    { provide: ErrorReporter, useClass: ConsoleErrorReporter },
+    { provide: ErrorHandler, useClass: ReportingErrorHandler },
     provideRouter(routes),
     provideClientHydration(),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),

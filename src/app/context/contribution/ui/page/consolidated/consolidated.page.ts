@@ -40,6 +40,7 @@ import {
 import { ConsolidatedExporter } from '../../../domain/consolidated-exporter';
 import { MONTH_NAMES } from '../../month-names';
 import { PesosPipe } from '../../pipe/pesos.pipe';
+import { ErrorReporter } from '../../../../../shared/domain/error/error-reporter';
 
 /** How amounts are typed: whole pesos with their thousands grouped, e.g. "1.500.000". */
 const AMOUNT_FORMAT: NumberFormat = { decimals: 0, grouping: true, maxIntegerDigits: 10 };
@@ -76,6 +77,7 @@ export class ConsolidatedPage {
   private readonly injector = inject(Injector);
   private readonly modules = inject(SystemModuleStore);
   private readonly exporter = inject(ConsolidatedExporter);
+  private readonly reporter = inject(ErrorReporter);
   protected readonly natilleras = inject(NatilleraStore);
   protected readonly sheet = inject(ContributionSheet);
 
@@ -523,7 +525,7 @@ export class ConsolidatedPage {
         generatedAt: new Date(),
       });
     } catch (error) {
-      console.error('[ConsolidatedPage] The ledger could not be downloaded.', error);
+      this.reporter.error('ConsolidatedPage', 'The ledger could not be downloaded.', error);
       this.downloadFailed.set(true);
     } finally {
       this.downloading.set(false);

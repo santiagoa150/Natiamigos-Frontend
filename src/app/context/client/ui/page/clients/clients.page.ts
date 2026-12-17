@@ -20,6 +20,7 @@ import { AppError } from '../../../../../shared/domain/error/exception';
 import { ClientForm, NatilleraToJoin } from '../../organism/client-form/client-form.organism';
 import { InitialsPipe } from '../../pipe/initials.pipe';
 import { PhonePipe } from '../../pipe/phone.pipe';
+import { ErrorReporter } from '../../../../../shared/domain/error/error-reporter';
 
 /** The API's code for a client that cannot leave the natillera because it already has contributions. */
 const CLIENT_HAS_CONTRIBUTIONS = 'CLIENT_HAS_CONTRIBUTIONS';
@@ -47,6 +48,7 @@ export class ClientsPage {
   private readonly directory = inject(ClientDirectory);
   private readonly exporter = inject(ClientListExporter);
   private readonly printer = inject(ClientListPrinter);
+  private readonly reporter = inject(ErrorReporter);
   protected readonly natilleras = inject(NatilleraStore);
 
   protected readonly ALL_CLIENTS = ALL_CLIENTS;
@@ -265,7 +267,7 @@ export class ClientsPage {
         generatedAt: new Date(),
       });
     } catch (error) {
-      console.error(`[ClientsPage] The client list could not be used (${action}).`, error);
+      this.reporter.error('ClientsPage', `The client list could not be used (${action}).`, error);
       this.listActionFailed.set(action);
     } finally {
       this.listAction.set(null);

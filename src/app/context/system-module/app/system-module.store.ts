@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { ErrorReporter } from '../../../shared/domain/error/error-reporter';
 import { NavigationItem, SystemModule } from '../domain/system-module';
 import { MODULE_CATALOG } from '../domain/system-module-catalog';
 import { SystemModuleRepository } from '../domain/system-module.repository';
@@ -13,6 +14,7 @@ export type SystemModuleStatus = 'idle' | 'loading' | 'ready' | 'error';
 @Injectable({ providedIn: 'root' })
 export class SystemModuleStore {
   private readonly repository = inject(SystemModuleRepository);
+  private readonly reporter = inject(ErrorReporter);
 
   private readonly modules = signal<SystemModule[]>([]);
   private pending: Promise<void> | null = null;
@@ -25,7 +27,10 @@ export class SystemModuleStore {
       .flatMap((module) => {
         const entry = MODULE_CATALOG[module.name];
         if (!entry) {
-          console.warn(`[SystemModuleStore] Module "${module.name}" has no page yet; skipped.`);
+          this.reporter.warn(
+            'SystemModuleStore',
+            `Module "${module.name}" has no page yet; skipped.`,
+          );
           return [];
         }
         return [
