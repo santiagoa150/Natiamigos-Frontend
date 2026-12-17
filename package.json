@@ -1,5 +1,5 @@
 {
-  "name": "angular-frontend-template",
+  "name": "natiamigos-frontend",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
@@ -9,7 +9,7 @@
     "test": "ng test",
     "lint": "ng lint",
     "prepare": "husky",
-    "serve:ssr:Angular-Frontend-Template": "node dist/Angular-Frontend-Template/server/server.mjs"
+    "serve:ssr": "node dist/natiamigos-frontend/server/server.mjs"
   },
   "private": true,
   "packageManager": "yarn@1.22.22",
