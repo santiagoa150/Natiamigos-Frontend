@@ -1,0 +1,65 @@
+<div class="-mt-2 flex flex-wrap items-center justify-between gap-3">
+  <p class="flex items-center gap-2 text-sm text-secondary-500">
+    <app-icon name="users" [size]="16" />
+    <span i18n="@@clients.page.natilleraSummary"
+      >La natillera {{ natillera().year }} tiene {{ natillera().clientIds.length }} de
+      {{ natillera().clientLimit }} clientes posibles.</span
+    >
+  </p>
+  <div class="flex flex-wrap gap-2">
+    @if (canManage()) {
+      <button
+        type="button"
+        class="btn border border-secondary-200 bg-white px-4 py-2.5 text-secondary-700 shadow-xs hover:border-primary-300 hover:text-primary-700"
+        (click)="manage.emit()"
+      >
+        <app-icon name="list-checks" [size]="18" class="text-primary-600" />
+        <span i18n="@@clients.page.manage">Elegir clientes</span>
+      </button>
+    }
+    <button
+      type="button"
+      class="btn border border-secondary-200 bg-white px-4 py-2.5 text-secondary-700 shadow-xs hover:border-primary-300 hover:text-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
+      [disabled]="busy() !== null"
+      (click)="print.emit()"
+    >
+      @if (busy() === 'print') {
+        <app-icon name="loader" [size]="18" class="animate-spin" />
+        <span i18n="@@clients.page.preparingPrint">Preparando…</span>
+      } @else {
+        <app-icon name="printer" [size]="18" class="text-primary-600" />
+        <span i18n="@@clients.page.print">Imprimir</span>
+      }
+    </button>
+    <button
+      type="button"
+      class="btn border border-secondary-200 bg-white px-4 py-2.5 text-secondary-700 shadow-xs hover:border-primary-300 hover:text-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
+      [disabled]="busy() !== null"
+      (click)="download.emit()"
+    >
+      @if (busy() === 'download') {
+        <app-icon name="loader" [size]="18" class="animate-spin" />
+        <span i18n="@@clients.page.downloading">Generando Excel…</span>
+      } @else {
+        <app-icon name="file-spreadsheet" [size]="18" class="text-primary-600" />
+        <span i18n="@@clients.page.download">Descargar listado</span>
+      }
+    </button>
+  </div>
+</div>
+@if (failed(); as failed) {
+  <div class="alert alert-danger items-center" role="alert">
+    <app-icon name="circle-alert" />
+    <p class="flex-1">
+      @if (failed === 'print') {
+        <ng-container i18n="@@clients.page.printError"
+          >No pudimos preparar la impresión. Revisa tu conexión e inténtalo de nuevo.</ng-container
+        >
+      } @else {
+        <ng-container i18n="@@clients.page.downloadError"
+          >No pudimos generar el listado. Revisa tu conexión e inténtalo de nuevo.</ng-container
+        >
+      }
+    </p>
+  </div>
+}

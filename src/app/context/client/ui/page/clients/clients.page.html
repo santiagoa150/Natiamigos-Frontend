@@ -80,184 +80,31 @@
   </div>
 
   <!-- Filtros -->
-  <div class="flex flex-col gap-3 sm:flex-row">
-    @if (canFilterByNatillera() && !managing() && natilleras.selected(); as selected) {
-      <div
-        class="flex shrink-0 gap-1 rounded-field border border-secondary-200 bg-white p-1 shadow-xs"
-        role="group"
-        i18n-aria-label="@@clients.page.filterLabel"
-        aria-label="Mostrar clientes de"
-      >
-        @for (option of [selected.id, ALL_CLIENTS]; track option) {
-          @let pressed = filter() === option;
-          <button
-            type="button"
-            class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition select-none sm:flex-none"
-            [class]="
-              pressed
-                ? 'bg-primary-600 text-white shadow-sm shadow-primary-900/10'
-                : 'text-secondary-600 hover:bg-secondary-50 hover:text-secondary-900'
-            "
-            [attr.aria-pressed]="pressed"
-            (click)="selectFilter(option)"
-          >
-            @if (option === ALL_CLIENTS) {
-              <app-icon name="users" [size]="16" />
-              <span i18n="@@clients.page.filterAll">Todos</span>
-            } @else {
-              <app-icon name="piggy-bank" [size]="16" />
-              <span i18n="@@clients.page.filterNatillera">Natillera {{ selected.year }}</span>
-            }
-          </button>
-        }
-      </div>
-    }
-    <div class="relative flex-1">
-      <app-icon
-        name="search"
-        [size]="18"
-        class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-secondary-400"
-      />
-      <input
-        type="search"
-        class="input pl-11"
-        autocomplete="off"
-        placeholder="Buscar por nombre o teléfono"
-        i18n-placeholder="@@clients.page.searchPlaceholder"
-        i18n-aria-label="@@clients.page.searchLabel"
-        aria-label="Buscar clientes por nombre o teléfono"
-        [value]="searchText()"
-        (input)="searchText.set($any($event.target).value)"
-      />
-    </div>
-  </div>
+  <app-client-filters
+    [natillera]="canFilterByNatillera() && !managing() ? natilleras.selected() : null"
+    [(filter)]="filter"
+    [(search)]="searchText"
+  />
 
   @if (managing() && currentNatillera(); as natillera) {
-    <div
-      class="-mt-2 flex flex-col gap-3 rounded-field border border-primary-200 bg-primary-50/60 px-4 py-3 animate-slide-up sm:flex-row sm:items-center sm:justify-between"
-    >
-      <div class="flex min-w-0 flex-1 flex-col gap-2">
-        <p class="text-sm">
-          <span class="font-bold text-primary-800" i18n="@@clients.page.manageTitle"
-            >Elige los clientes de la natillera {{ natillera.year }}</span
-          >
-          <span class="text-secondary-600" i18n="@@clients.page.manageHint"
-            >· Cada cambio se guarda al marcar o desmarcar.</span
-          >
-        </p>
-        <div class="flex items-center gap-3">
-          <div
-            class="h-1.5 flex-1 overflow-hidden rounded-full bg-primary-100 sm:max-w-64"
-            aria-hidden="true"
-          >
-            <div
-              class="h-full rounded-full bg-primary-500 transition-all"
-              [style.width.%]="(memberCount() / natillera.clientLimit) * 100"
-            ></div>
-          </div>
-          <span class="text-xs font-semibold text-secondary-700 tabular-nums" aria-live="polite">
-            <ng-container i18n="@@clients.page.manageCount"
-              >{{ memberCount() }} de {{ natillera.clientLimit }} clientes</ng-container
-            >
-          </span>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary px-4 py-2.5" (click)="finishManaging()">
-        <app-icon name="check" [size]="18" />
-        <span i18n="@@clients.page.manageDone">Listo</span>
-      </button>
-    </div>
-    @if (membershipErrorMessage(); as message) {
-      <div class="alert alert-danger items-center animate-shake" role="alert">
-        <app-icon name="circle-alert" />
-        <p class="flex-1">{{ message }}</p>
-        @if (blockedByContributions() && canSeeConsolidated()) {
-          <a
-            routerLink="/consolidado"
-            class="inline-flex shrink-0 items-center gap-1.5 font-semibold hover:underline"
-          >
-            <app-icon name="sheet" [size]="16" />
-            <span i18n="@@clients.page.member.error.toConsolidated">Ir al consolidado</span>
-          </a>
-        }
-        <button
-          type="button"
-          class="btn-icon size-8!"
-          (click)="membershipError.set(null)"
-          i18n-aria-label="@@clients.page.dismiss"
-          aria-label="Cerrar aviso"
-        >
-          <app-icon name="x" [size]="16" />
-        </button>
-      </div>
-    }
+    <app-client-membership-panel
+      [natillera]="natillera"
+      [memberCount]="memberCount()"
+      [failure]="membershipError()"
+      [canSeeConsolidated]="canSeeConsolidated()"
+      (done)="finishManaging()"
+      (dismissed)="membershipError.set(null)"
+    />
   } @else if (filterNatillera(); as natillera) {
-    <div class="-mt-2 flex flex-wrap items-center justify-between gap-3">
-      <p class="flex items-center gap-2 text-sm text-secondary-500">
-        <app-icon name="users" [size]="16" />
-        <span i18n="@@clients.page.natilleraSummary"
-          >La natillera {{ natillera.year }} tiene {{ natillera.clientIds.length }} de
-          {{ natillera.clientLimit }} clientes posibles.</span
-        >
-      </p>
-      <div class="flex flex-wrap gap-2">
-        @if (canManage()) {
-          <button
-            type="button"
-            class="btn border border-secondary-200 bg-white px-4 py-2.5 text-secondary-700 shadow-xs hover:border-primary-300 hover:text-primary-700"
-            (click)="startManaging()"
-          >
-            <app-icon name="list-checks" [size]="18" class="text-primary-600" />
-            <span i18n="@@clients.page.manage">Elegir clientes</span>
-          </button>
-        }
-        <button
-          type="button"
-          class="btn border border-secondary-200 bg-white px-4 py-2.5 text-secondary-700 shadow-xs hover:border-primary-300 hover:text-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
-          [disabled]="listAction() !== null"
-          (click)="printList()"
-        >
-          @if (listAction() === 'print') {
-            <app-icon name="loader" [size]="18" class="animate-spin" />
-            <span i18n="@@clients.page.preparingPrint">Preparando…</span>
-          } @else {
-            <app-icon name="printer" [size]="18" class="text-primary-600" />
-            <span i18n="@@clients.page.print">Imprimir</span>
-          }
-        </button>
-        <button
-          type="button"
-          class="btn border border-secondary-200 bg-white px-4 py-2.5 text-secondary-700 shadow-xs hover:border-primary-300 hover:text-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
-          [disabled]="listAction() !== null"
-          (click)="downloadList()"
-        >
-          @if (listAction() === 'download') {
-            <app-icon name="loader" [size]="18" class="animate-spin" />
-            <span i18n="@@clients.page.downloading">Generando Excel…</span>
-          } @else {
-            <app-icon name="file-spreadsheet" [size]="18" class="text-primary-600" />
-            <span i18n="@@clients.page.download">Descargar listado</span>
-          }
-        </button>
-      </div>
-    </div>
-    @if (listActionFailed(); as failed) {
-      <div class="alert alert-danger items-center" role="alert">
-        <app-icon name="circle-alert" />
-        <p class="flex-1">
-          @if (failed === 'print') {
-            <ng-container i18n="@@clients.page.printError"
-              >No pudimos preparar la impresión. Revisa tu conexión e inténtalo de
-              nuevo.</ng-container
-            >
-          } @else {
-            <ng-container i18n="@@clients.page.downloadError"
-              >No pudimos generar el listado. Revisa tu conexión e inténtalo de nuevo.</ng-container
-            >
-          }
-        </p>
-      </div>
-    }
+    <app-client-list-actions
+      [natillera]="natillera"
+      [canManage]="canManage()"
+      [busy]="listAction()"
+      [failed]="listActionFailed()"
+      (manage)="startManaging()"
+      (print)="printList()"
+      (download)="downloadList()"
+    />
   }
 
   <!-- Lista -->
@@ -284,61 +131,14 @@
             @if (managing()) {
               @let member = isMember(client);
               @let saving = membershipChanges().has(client.id);
-              @let blocked = saving || (member ? !canRemoveMember() : !canAddMember());
               <li>
-                <label
-                  class="flex items-center gap-4 px-5 py-4 transition sm:px-6"
-                  [class]="
-                    blocked && !saving
-                      ? 'cursor-not-allowed'
-                      : 'cursor-pointer hover:bg-secondary-50'
-                  "
-                  [class.bg-primary-50]="member"
-                >
-                  <input
-                    type="checkbox"
-                    class="checkbox shrink-0"
-                    [checked]="member"
-                    [disabled]="blocked"
-                    [attr.aria-label]="memberLabel(client)"
-                    (change)="toggleMember(client, $any($event.target).checked)"
-                  />
-                  <span
-                    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700"
-                    [class.opacity-50]="blocked && !saving"
-                    aria-hidden="true"
-                    >{{ client.name | initials }}</span
-                  >
-                  <span
-                    class="flex min-w-0 flex-1 flex-col"
-                    [class.opacity-50]="blocked && !saving"
-                  >
-                    <span class="truncate font-semibold text-secondary-900">{{ client.name }}</span>
-                    @if (client.phone) {
-                      <span class="text-sm text-secondary-500 tabular-nums">{{
-                        client.phone | phone
-                      }}</span>
-                    } @else {
-                      <span class="text-sm text-secondary-400" i18n="@@client.noPhone"
-                        >Sin teléfono</span
-                      >
-                    }
-                  </span>
-                  @if (saving) {
-                    <span
-                      class="flex items-center gap-1.5 text-xs font-semibold text-secondary-500"
-                    >
-                      <app-icon name="loader" [size]="16" class="animate-spin" />
-                      <span i18n="@@clients.page.memberSaving">Guardando…</span>
-                    </span>
-                  } @else if (member) {
-                    <span
-                      class="hidden rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-bold text-primary-700 sm:inline"
-                      i18n="@@clients.page.memberYes"
-                      >Participa</span
-                    >
-                  }
-                </label>
+                <app-client-member-row
+                  [client]="client"
+                  [member]="member"
+                  [saving]="saving"
+                  [blocked]="saving || (member ? !canRemoveMember() : !canAddMember())"
+                  (toggled)="toggleMember(client, $event)"
+                />
               </li>
             } @else if (editingId() === client.id) {
               <li class="bg-secondary-50/70 px-5 py-5 sm:px-6" aria-labelledby="edit-title">
@@ -355,100 +155,22 @@
                 />
               </li>
             } @else {
-              <li
-                class="group flex items-center gap-4 px-5 py-4 transition hover:bg-secondary-50 sm:px-6"
-              >
-                <a
-                  [routerLink]="['/clientes', client.id]"
-                  class="flex min-w-0 flex-1 items-center gap-4 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
-                  [attr.aria-label]="detailLabel(client)"
-                >
-                  <span
-                    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700"
-                    aria-hidden="true"
-                    >{{ client.name | initials }}</span
-                  >
-                  <span class="flex min-w-0 flex-1 flex-col">
-                    <span
-                      class="truncate font-semibold text-secondary-900 group-hover:text-primary-700"
-                      >{{ client.name }}</span
-                    >
-                    @if (client.phone) {
-                      <span class="text-sm text-secondary-500 tabular-nums">{{
-                        client.phone | phone
-                      }}</span>
-                    } @else {
-                      <span class="text-sm text-secondary-400" i18n="@@client.noPhone"
-                        >Sin teléfono</span
-                      >
-                    }
-                  </span>
-                </a>
-                @if (filter() === ALL_CLIENTS && currentClientIds().has(client.id)) {
-                  <span
-                    class="hidden rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-bold text-primary-700 sm:inline"
-                    i18n="@@clients.page.inCurrent"
-                    >En la natillera {{ natilleras.current()?.year }}</span
-                  >
-                }
-                <button
-                  type="button"
-                  class="btn-icon shrink-0"
-                  (click)="startEditing(client)"
-                  [attr.aria-label]="editLabel(client)"
-                  [title]="editLabel(client)"
-                >
-                  <app-icon name="pencil" [size]="18" />
-                </button>
-                <a
-                  [routerLink]="['/clientes', client.id]"
-                  class="btn-icon -mr-2 shrink-0"
-                  tabindex="-1"
-                  aria-hidden="true"
-                >
-                  <app-icon name="chevron-right" [size]="18" />
-                </a>
+              <li>
+                <app-client-row
+                  [client]="client"
+                  [memberOf]="memberYearOf(client)"
+                  (edit)="startEditing(client)"
+                />
               </li>
             }
           }
         </ul>
-        <!-- Paginación -->
-        <footer
-          class="flex flex-wrap items-center justify-between gap-3 border-t border-secondary-100 bg-secondary-50/60 px-5 py-3 text-sm text-secondary-500 sm:px-6"
-        >
-          @if (range(); as range) {
-            <span i18n="@@clients.page.range"
-              >{{ range.first }}–{{ range.last }} de {{ range.total }}</span
-            >
-          }
-          @if (pageCount() > 1) {
-            <div class="flex items-center gap-2">
-              <span class="hidden sm:inline" i18n="@@clients.page.pageOf"
-                >Página {{ page.page }} de {{ pageCount() }}</span
-              >
-              <button
-                type="button"
-                class="btn-icon size-9!"
-                [disabled]="page.page <= 1 || loading()"
-                (click)="previousPage()"
-                i18n-aria-label="@@clients.page.previous"
-                aria-label="Página anterior"
-              >
-                <app-icon name="chevron-left" [size]="18" />
-              </button>
-              <button
-                type="button"
-                class="btn-icon size-9!"
-                [disabled]="page.page >= pageCount() || loading()"
-                (click)="nextPage()"
-                i18n-aria-label="@@clients.page.next"
-                aria-label="Página siguiente"
-              >
-                <app-icon name="chevron-right" [size]="18" />
-              </button>
-            </div>
-          }
-        </footer>
+        <app-client-pager
+          [page]="page"
+          [loading]="loading()"
+          (previous)="previousPage()"
+          (next)="nextPage()"
+        />
       </section>
     } @else {
       <section class="flex flex-col items-center px-6 py-14 text-center animate-slide-up">

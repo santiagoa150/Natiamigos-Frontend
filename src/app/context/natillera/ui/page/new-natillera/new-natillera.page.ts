@@ -1,21 +1,10 @@
-import { DecimalPipe } from '@angular/common';
-import {
-  Component,
-  DestroyRef,
-  ElementRef,
-  computed,
-  effect,
-  inject,
-  signal,
-  untracked,
-} from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
   ReactiveFormsModule,
   ValidationErrors,
-  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -23,75 +12,37 @@ import { Subscription, finalize, map } from 'rxjs';
 import { AppError } from '../../../../../shared/domain/error/exception';
 import { Icon } from '../../../../../shared/ui/atom/icon/icon.atom';
 import { NumberInput } from '../../../../../shared/ui/atom/number-input/number-input.atom';
-import { CopCurrencyPipe } from '../../../../../shared/ui/pipe/cop-currency.pipe';
 import { ClientDirectory } from '../../../../client/app/client-directory';
 import { Client } from '../../../../client/domain/client';
-import { ClientPicker } from '../../../../client/ui/organism/client-picker/client-picker.organism';
 import { NatilleraStore } from '../../../app/natillera.store';
 import { Natillera, NatilleraDraft } from '../../../domain/natillera';
 import { NATILLERA_URL } from '../../../infra/adapter/router/no-active-natillera.guard';
 import {
+  ClientsChange,
+  ClientsLoadStatus,
+  NatilleraClientsChooser,
+} from '../../organism/natillera-clients-chooser/natillera-clients-chooser.organism';
+import {
   NatilleraStartOptions,
   START_FROM_SCRATCH,
 } from '../../organism/natillera-start-options/natillera-start-options.organism';
-
-const MIN_YEAR = 2000;
-const MAX_YEAR = 2100;
-const MAX_AMOUNT = 2_147_483_647;
-const MAX_DAYS = 31;
-const MAX_CLIENTS = 10_000;
+import { NatilleraTermField } from '../../organism/natillera-term-field/natillera-term-field.organism';
+import {
+  MAX_AMOUNT,
+  MAX_CLIENTS,
+  MAX_DAYS,
+  MAX_YEAR,
+  MIN_YEAR,
+  TERM_GROUPS,
+  createErrorMessage,
+  fieldError,
+  integer,
+  maxTwoDecimals,
+} from './new-natillera.terms';
 
 /** How the natillera is started: from scratch, or copying the terms of a finished one. */
 type StartSource =
   { readonly mode: 'scratch' } | { readonly mode: 'copy'; readonly from: Natillera };
-
-type TermKey = Exclude<keyof NatilleraDraft, 'year' | 'clientIds'>;
-
-type ClientsLoadStatus = 'loading' | 'ready' | 'error';
-
-/** A term of the form: how it is entered, explained and validated. */
-interface TermField {
-  readonly key: TermKey;
-  readonly kind: 'money' | 'days' | 'percentage' | 'count';
-  readonly label: string;
-  readonly hint: string;
-}
-
-interface TermGroup {
-  readonly title: string;
-  readonly fields: readonly TermField[];
-  /** Whether the group also chooses the clients of the natillera. */
-  readonly withClients?: boolean;
-}
-
-const integer: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
-  control.value === null || Number.isInteger(control.value) ? null : { integer: true };
-
-const maxTwoDecimals: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
-  const value = control.value as number | null;
-  return value === null || Math.abs(value * 100 - Math.round(value * 100)) < 1e-9
-    ? null
-    : { decimals: true };
-};
-
-/**
- * Translates an API error into a message the user can act on.
- */
-function createErrorMessage(error: AppError): string {
-  switch (error.statusCode) {
-    case 409:
-      return $localize`:@@natillera.new.error.conflict:Ya existe una natillera para ese año o ya hay una natillera activa. Recarga la página para ver la información actualizada.`;
-    case 403:
-      return $localize`:@@natillera.new.error.forbidden:Tu rol no tiene permiso para crear natilleras.`;
-    case 400:
-      return $localize`:@@natillera.new.error.invalid:Algunos datos no son válidos. Revísalos e inténtalo de nuevo.`;
-    case 0:
-    case 408:
-      return $localize`:@@natillera.new.error.network:No pudimos conectarnos con el servidor. Revisa tu conexión a internet.`;
-    default:
-      return $localize`:@@natillera.new.error.unknown:Algo salió mal de nuestro lado. Inténtalo de nuevo en unos minutos.`;
-  }
-}
 
 /**
  * NewNatilleraPage starts a natillera, either from scratch or from a finished one whose terms and
@@ -105,17 +56,15 @@ function createErrorMessage(error: AppError): string {
     RouterLink,
     Icon,
     NumberInput,
-    DecimalPipe,
-    CopCurrencyPipe,
     NatilleraStartOptions,
-    ClientPicker,
+    NatilleraTermField,
+    NatilleraClientsChooser,
   ],
   templateUrl: './new-natillera.page.html',
 })
 export class NewNatilleraPage {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly clientDirectory = inject(ClientDirectory);
   protected readonly store = inject(NatilleraStore);
@@ -191,80 +140,7 @@ export class NewNatilleraPage {
     ]),
   });
 
-  protected readonly groups: readonly TermGroup[] = [
-    {
-      title: $localize`:@@natillera.new.group.contributions:Aportes y multas`,
-      fields: [
-        {
-          key: 'minimumMonthlyContribution',
-          kind: 'money',
-          label: $localize`:@@natillera.new.field.contribution:Cuota mínima mensual`,
-          hint: $localize`:@@natillera.new.field.contributionHint:Lo mínimo que cada socio aporta cada mes.`,
-        },
-        {
-          key: 'penaltyFreeDays',
-          kind: 'days',
-          label: $localize`:@@natillera.new.field.penaltyFreeDays:Días sin multa`,
-          hint: $localize`:@@natillera.new.field.penaltyFreeDaysHint:Plazo para pagar la cuota del mes sin multa.`,
-        },
-        {
-          key: 'latePenaltyPerWeek',
-          kind: 'money',
-          label: $localize`:@@natillera.new.field.latePenalty:Multa por semana de atraso`,
-          hint: $localize`:@@natillera.new.field.latePenaltyHint:Se cobra por cada semana que la cuota se paga tarde, pasados los días sin multa.`,
-        },
-      ],
-    },
-    {
-      title: $localize`:@@natillera.new.group.loans:Préstamos`,
-      fields: [
-        {
-          key: 'loanInterestPercentage',
-          kind: 'percentage',
-          label: $localize`:@@natillera.new.field.loanInterest:Interés mensual de préstamos`,
-          hint: $localize`:@@natillera.new.field.loanInterestHint:Lo que pagan cada mes los préstamos que hace la natillera a sus socios.`,
-        },
-      ],
-    },
-    {
-      title: $localize`:@@natillera.new.group.administration:Administración`,
-      fields: [
-        {
-          key: 'managementFee',
-          kind: 'money',
-          label: $localize`:@@natillera.new.field.commission:Comisión por manejo`,
-          hint: $localize`:@@natillera.new.field.commissionHint:Valor fijo que cobra la administración por manejar la natillera.`,
-        },
-      ],
-    },
-    {
-      title: $localize`:@@natillera.new.group.clients:Clientes`,
-      withClients: true,
-      fields: [
-        {
-          key: 'clientLimit',
-          kind: 'count',
-          label: $localize`:@@natillera.new.field.clientLimit:Límite de clientes`,
-          hint: $localize`:@@natillera.new.field.clientLimitHint:Lo máximo de clientes que pueden participar en la natillera.`,
-        },
-      ],
-    },
-  ];
-
-  /** Digits allowed before the decimal separator, by kind of term. */
-  protected readonly maxDigits: Readonly<Record<TermField['kind'], number>> = {
-    money: String(MAX_AMOUNT).length,
-    days: String(MAX_DAYS).length,
-    percentage: 3,
-    count: String(MAX_CLIENTS).length,
-  };
-
-  protected readonly suffixes: Readonly<Record<TermField['kind'], string | null>> = {
-    money: null,
-    days: $localize`:@@natillera.new.field.daysUnit:días`,
-    percentage: '%',
-    count: $localize`:@@natillera.new.field.clientsUnit:clientes`,
-  };
+  protected readonly groups = TERM_GROUPS;
 
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -336,7 +212,7 @@ export class NewNatilleraPage {
   });
 
   /** How the chosen clients differ from those of the natillera the form was copied from. */
-  protected readonly clientsChange = computed(() => {
+  protected readonly clientsChange = computed<ClientsChange | null>(() => {
     const previous = this.previous();
     if (!previous || this.clientsStatus() !== 'ready') {
       return null;
@@ -357,19 +233,6 @@ export class NewNatilleraPage {
     });
   }
 
-  /** Whether the user changed a copied term, to highlight what is different from last year. */
-  protected changed(key: TermKey): boolean {
-    const previous = this.previous();
-    return previous !== null && this.form.controls[key].value !== previous[key];
-  }
-
-  protected restore(key: TermKey): void {
-    const previous = this.previous();
-    if (previous) {
-      this.form.controls[key].setValue(previous[key]);
-    }
-  }
-
   protected retryClients(): void {
     const previous = this.previous();
     if (previous) {
@@ -378,39 +241,7 @@ export class NewNatilleraPage {
   }
 
   protected errorOf(key: Exclude<keyof NatilleraDraft, 'clientIds'>): string | null {
-    const control = this.form.controls[key];
-    if (!control.touched || !control.errors) {
-      return null;
-    }
-    const errors = control.errors;
-    if (errors['required']) {
-      return key === 'year'
-        ? $localize`:@@natillera.new.error.yearRequired:Escribe el año de la natillera.`
-        : $localize`:@@natillera.new.error.required:Escribe un valor.`;
-    }
-    if (key === 'year') {
-      return errors['taken']
-        ? $localize`:@@natillera.new.error.yearTaken:Ya existe la natillera de ${control.value}:YEAR:.`
-        : $localize`:@@natillera.new.error.yearRange:Escribe un año entre ${MIN_YEAR}:MIN: y ${MAX_YEAR}:MAX:.`;
-    }
-    if (key === 'clientLimit') {
-      return $localize`:@@natillera.new.error.clientLimit:Escribe un número entero de clientes entre 1 y ${MAX_CLIENTS}:MAX:.`;
-    }
-    if (key === 'penaltyFreeDays') {
-      return $localize`:@@natillera.new.error.days:Escribe un número entero de días entre 0 y ${MAX_DAYS}:MAX:.`;
-    }
-    if (
-      key === 'minimumMonthlyContribution' ||
-      key === 'latePenaltyPerWeek' ||
-      key === 'managementFee'
-    ) {
-      return errors['min']
-        ? $localize`:@@natillera.new.error.negative:El valor no puede ser negativo.`
-        : $localize`:@@natillera.new.error.money:Escribe un valor en pesos, sin centavos.`;
-    }
-    return errors['decimals']
-      ? $localize`:@@natillera.new.error.decimals:Usa máximo 2 decimales.`
-      : $localize`:@@natillera.new.error.percentage:Escribe un porcentaje entre 0 y 100.`;
+    return fieldError(key, this.form.controls[key]);
   }
 
   protected submit(): void {

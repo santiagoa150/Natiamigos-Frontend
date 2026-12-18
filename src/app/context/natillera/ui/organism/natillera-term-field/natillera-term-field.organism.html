@@ -1,0 +1,56 @@
+@let key = field().key;
+@let kind = field().kind;
+<div class="flex items-center justify-between gap-2">
+  <label [for]="key" class="label">{{ field().label }}</label>
+  @if (changed()) {
+    <span
+      class="rounded-full bg-accent-100 px-2 py-0.5 text-xs font-bold text-accent-800"
+      i18n="@@natillera.new.field.changed"
+      >Cambiado</span
+    >
+  }
+</div>
+<app-number-input
+  [inputId]="key"
+  [formControl]="control()"
+  [grouping]="kind === 'money' || kind === 'count'"
+  [decimals]="kind === 'percentage' ? 2 : 0"
+  [maxIntegerDigits]="field().maxDigits"
+  [prefix]="kind === 'money' ? '$' : null"
+  [suffix]="field().suffix"
+  [describedBy]="key + '-hint ' + key + '-error'"
+/>
+<p [id]="key + '-hint'" class="text-xs text-secondary-500">
+  {{ field().hint }}
+  @if (changed() && previous(); as previous) {
+    <span class="mt-1 flex flex-wrap items-center gap-x-1.5">
+      <span>
+        <ng-container i18n="@@natillera.new.field.previous">En {{ previous.year }}:</ng-container>
+        <strong class="font-semibold text-secondary-700">
+          @switch (kind) {
+            @case ('money') {
+              {{ previous[key] | copCurrency }}
+            }
+            @case ('percentage') {
+              {{ previous[key] | number: '1.0-2' }} %
+            }
+            @default {
+              {{ previous[key] }}
+            }
+          }
+        </strong>
+      </span>
+      <button
+        type="button"
+        class="cursor-pointer font-semibold text-primary-700 hover:underline"
+        (click)="restore()"
+        i18n="@@natillera.new.field.restore"
+      >
+        Usar ese valor
+      </button>
+    </span>
+  }
+</p>
+<p [id]="key + '-error'" class="field-error">
+  {{ error() }}
+</p>

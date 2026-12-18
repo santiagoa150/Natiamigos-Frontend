@@ -1,0 +1,40 @@
+<label
+  class="flex items-center gap-4 px-5 py-4 transition sm:px-6"
+  [class]="faded() ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-secondary-50'"
+  [class.bg-primary-50]="member()"
+>
+  <input
+    type="checkbox"
+    class="checkbox shrink-0"
+    [checked]="member()"
+    [disabled]="blocked()"
+    [attr.aria-label]="label()"
+    (change)="toggled.emit($any($event.target).checked)"
+  />
+  <span
+    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700"
+    [class.opacity-50]="faded()"
+    aria-hidden="true"
+    >{{ client().name | initials }}</span
+  >
+  <span class="flex min-w-0 flex-1 flex-col" [class.opacity-50]="faded()">
+    <span class="truncate font-semibold text-secondary-900">{{ client().name }}</span>
+    @if (client().phone; as phone) {
+      <span class="text-sm text-secondary-500 tabular-nums">{{ phone | phone }}</span>
+    } @else {
+      <span class="text-sm text-secondary-400" i18n="@@client.noPhone">Sin teléfono</span>
+    }
+  </span>
+  @if (saving()) {
+    <span class="flex items-center gap-1.5 text-xs font-semibold text-secondary-500">
+      <app-icon name="loader" [size]="16" class="animate-spin" />
+      <span i18n="@@clients.page.memberSaving">Guardando…</span>
+    </span>
+  } @else if (member()) {
+    <span
+      class="hidden rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-bold text-primary-700 sm:inline"
+      i18n="@@clients.page.memberYes"
+      >Participa</span
+    >
+  }
+</label>

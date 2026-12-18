@@ -1,0 +1,45 @@
+<a
+  [routerLink]="['/clientes', client().id]"
+  class="flex min-w-0 flex-1 items-center gap-4 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+  [attr.aria-label]="detailLabel()"
+>
+  <span
+    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700"
+    aria-hidden="true"
+    >{{ client().name | initials }}</span
+  >
+  <span class="flex min-w-0 flex-1 flex-col">
+    <span class="truncate font-semibold text-secondary-900 group-hover:text-primary-700">{{
+      client().name
+    }}</span>
+    @if (client().phone; as phone) {
+      <span class="text-sm text-secondary-500 tabular-nums">{{ phone | phone }}</span>
+    } @else {
+      <span class="text-sm text-secondary-400" i18n="@@client.noPhone">Sin teléfono</span>
+    }
+  </span>
+</a>
+@if (memberOf(); as year) {
+  <span
+    class="hidden rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-bold text-primary-700 sm:inline"
+    i18n="@@clients.page.inCurrent"
+    >En la natillera {{ year }}</span
+  >
+}
+<button
+  type="button"
+  class="btn-icon shrink-0"
+  (click)="edit.emit()"
+  [attr.aria-label]="editLabel()"
+  [title]="editLabel()"
+>
+  <app-icon name="pencil" [size]="18" />
+</button>
+<a
+  [routerLink]="['/clientes', client().id]"
+  class="btn-icon -mr-2 shrink-0"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <app-icon name="chevron-right" [size]="18" />
+</a>

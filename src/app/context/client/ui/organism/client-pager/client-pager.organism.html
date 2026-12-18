@@ -1,0 +1,34 @@
+<footer
+  class="flex flex-wrap items-center justify-between gap-3 border-t border-secondary-100 bg-secondary-50/60 px-5 py-3 text-sm text-secondary-500 sm:px-6"
+>
+  @if (range(); as range) {
+    <span i18n="@@clients.page.range">{{ range.first }}–{{ range.last }} de {{ range.total }}</span>
+  }
+  @if (pageCount() > 1) {
+    <div class="flex items-center gap-2">
+      <span class="hidden sm:inline" i18n="@@clients.page.pageOf"
+        >Página {{ page().page }} de {{ pageCount() }}</span
+      >
+      <button
+        type="button"
+        class="btn-icon size-9!"
+        [disabled]="page().page <= 1 || loading()"
+        (click)="previous.emit()"
+        i18n-aria-label="@@clients.page.previous"
+        aria-label="Página anterior"
+      >
+        <app-icon name="chevron-left" [size]="18" />
+      </button>
+      <button
+        type="button"
+        class="btn-icon size-9!"
+        [disabled]="page().page >= pageCount() || loading()"
+        (click)="next.emit()"
+        i18n-aria-label="@@clients.page.next"
+        aria-label="Página siguiente"
+      >
+        <app-icon name="chevron-right" [size]="18" />
+      </button>
+    </div>
+  }
+</footer>
