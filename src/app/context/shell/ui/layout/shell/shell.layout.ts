@@ -1,5 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import { Component, PLATFORM_ID, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -25,15 +24,12 @@ const COLLAPSED_STORAGE_KEY = 'natiamigos.sidebar.collapsed';
 })
 export class ShellLayout {
   private readonly router = inject(Router);
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   protected readonly auth = inject(AuthStore);
   protected readonly modules = inject(SystemModuleStore);
   protected readonly natilleras = inject(NatilleraStore);
 
   protected readonly mobileOpen = signal(false);
-  protected readonly collapsed = signal(
-    this.isBrowser && localStorage.getItem(COLLAPSED_STORAGE_KEY) === 'true',
-  );
+  protected readonly collapsed = signal(localStorage.getItem(COLLAPSED_STORAGE_KEY) === 'true');
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -65,9 +61,7 @@ export class ShellLayout {
 
   protected toggleCollapse(): void {
     this.collapsed.update((value) => !value);
-    if (this.isBrowser) {
-      localStorage.setItem(COLLAPSED_STORAGE_KEY, String(this.collapsed()));
-    }
+    localStorage.setItem(COLLAPSED_STORAGE_KEY, String(this.collapsed()));
   }
 
   protected retry(): void {

@@ -1,6 +1,5 @@
 /**
- * Makes the browser download a file. Only call it from a user action in the browser (it needs a
- * document), never during server-side rendering.
+ * Makes the browser download a file. Call it from a user action (it needs a document).
  * @param document - The page's document.
  * @param blob - The file content.
  * @param fileName - The name the file is saved with.
