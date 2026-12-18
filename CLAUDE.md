@@ -12,7 +12,7 @@ Angular 22 (SPA: standalone, signals, zoneless; sin SSR) · TypeScript · Tailwi
 
 ## Comandos
 
-- `yarn install` · `yarn start` (http://localhost:4200) · `yarn build` · `yarn lint` · `yarn test` (Vitest; `yarn test --include <glob>` filtra).
+- `yarn install` · `yarn start` (http://localhost:4200) · `yarn build` · `yarn lint` · `yarn test` (Vitest; `yarn test --include <glob>` filtra) · `yarn test:cov` (con cobertura; falla por debajo del 90%) · `yarn test:nginx` (pruebas del generador de la CSP).
 - `npx ng extract-i18n` regenera `messages.es.json`; el archivo debe conservar `"locale": "es"` y las traducciones existentes no deben cambiar.
 - La URL de la API está en `src/environments/environment*.ts` (`API_URL`: en local `http://localhost:4000/api`; en producción `/api`, en el mismo origen).
 - `docker build -t natiamigos-frontend .` construye la imagen de producción: nginx sirve la SPA en el puerto 8080 y reenvía `/api/` al backend de `API_UPSTREAM` (por defecto `http://backend:4000`). Ver [Dockerfile](Dockerfile) y [nginx/](nginx).
@@ -37,7 +37,8 @@ src/
       infra/adapter/                 # http (HttpClientAdapter), console, excel, file, i18n (messages.es.json)
       ui/                            # atom/, pipe/, signal/, theme/
   environments/
-nginx/                               # plantilla de nginx y cabeceras de seguridad de la imagen
+  testing/                           # fakes, builders y repositorios en memoria de las pruebas
+nginx/                               # plantilla de nginx, cabeceras de seguridad y generador de la CSP
 public/                              # logos y favicon
 ```
 
@@ -55,7 +56,8 @@ Detalle en [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Estilos:** Tailwind con la paleta del tema (`src/styles.css`, `shared/ui/theme`); evitar CSS propio salvo necesidad.
 - **Formularios:** reactivos (`FormGroup`), con mensaje de error por campo.
 - **Navegador:** la app es una SPA sin SSR; se puede usar `window`, `document` y `localStorage`.
-- **Pruebas unitarias obligatorias:** todo lo que se desarrolle o cambie lleva sus pruebas en el mismo cambio, en un `*.spec.ts` junto al archivo: funciones de dominio, stores, adaptadores, pipes, organismos y páginas (con `TestBed` y las dependencias simuladas con fakes; sin red). Se prueba lo que ve y hace el usuario (texto, estados, eventos emitidos), no detalles internos. No se commitea con pruebas en rojo.
+- **Pruebas unitarias obligatorias:** todo lo que se desarrolle o cambie lleva sus pruebas en el mismo cambio, en un `*.spec.ts` junto al archivo: funciones de dominio, stores, adaptadores, pipes, organismos y páginas (con `TestBed` y las dependencias simuladas con los fakes de `src/testing`; sin red). Se prueba lo que ve y hace el usuario (texto, estados, eventos emitidos), no detalles internos. La cobertura no baja del 90% (`yarn test:cov` falla si baja). No se commitea con pruebas en rojo.
+- **CSP:** no se agregan scripts en línea ni manejadores `on*` en el HTML; una fuente externa nueva (fuentes, imágenes, otra API) se declara en `nginx/csp-header.mjs`.
 - **Estilo:** Prettier (2 espacios, comillas simples, 100 columnas) y ESLint con `angular-eslint`.
 
 ## Git

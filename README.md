@@ -25,6 +25,8 @@ La URL de la API está en [`src/environments`](src/environments): en local `http
 | `yarn start`          | Servidor de desarrollo con recarga.                |
 | `yarn build`          | Build de producción en `dist/natiamigos-frontend`. |
 | `yarn test`           | Pruebas unitarias (Vitest).                        |
+| `yarn test:cov`       | Pruebas con cobertura; falla por debajo del 90%.   |
+| `yarn test:nginx`     | Pruebas del generador de la CSP de nginx.          |
 | `yarn lint`           | ESLint (TypeScript y plantillas).                  |
 | `npx ng extract-i18n` | Regenera `messages.es.json` tras cambiar textos.   |
 
@@ -35,7 +37,7 @@ docker build -t natiamigos-frontend .
 docker run -p 8080:8080 -e API_UPSTREAM=http://<backend>:4000 natiamigos-frontend
 ```
 
-La imagen sirve la SPA con nginx en el puerto 8080 y reenvía `/api/` a `API_UPSTREAM` (por defecto `http://backend:4000`, el nombre del servicio del backend en la misma red).
+La imagen sirve la SPA con nginx en el puerto 8080 y reenvía `/api/` a `API_UPSTREAM` (por defecto `http://backend:4000`, el nombre del servicio del backend en la misma red). Sus respuestas llevan una `Content-Security-Policy` estricta generada al construirla (ver [ARCHITECTURE.md](ARCHITECTURE.md#despliegue)).
 
 ## Más información
 

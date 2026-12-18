@@ -67,12 +67,16 @@ SPA Angular 22 (standalone, signals, zoneless) que consume la API de `Natiamigos
 
 - `Dockerfile` en dos etapas: compila con Node y sirve con `nginx-unprivileged` (puerto 8080, sin root).
 - `nginx/default.conf.template`: `/api/` se reenvía a `${API_UPSTREAM}` (variable de entorno del contenedor, por defecto `http://backend:4000`); los archivos con hash se cachean un año; cualquier otra ruta devuelve `index.html` sin caché, para que las rutas de Angular funcionen al recargar.
-- `nginx/security-headers.conf`: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y `Permissions-Policy` en todas las respuestas.
+- `nginx/security-headers.conf`: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` y `Content-Security-Policy` en todas las respuestas.
+- **CSP:** el build de producción usa `security.autoCsp` (`angular.json`): Angular calcula el hash de sus scripts en línea y escribe un `<meta>` con un `script-src` estricto (`'strict-dynamic'` + hashes). Al construir la imagen, `nginx/csp-header.mjs` lee ese `script-src` del `index.html`, le suma el resto de directivas (`default-src 'self'`, fuentes y estilos de Google Fonts, `connect-src 'self'`, `frame-ancestors 'none'`, ...) y genera `/etc/nginx/snippets/csp.conf`, incluido por `security-headers.conf`. Si el `index.html` no trae el `<meta>` el build de la imagen falla. Una fuente externa nueva (estilos, imágenes, API) se agrega en `OTHER_DIRECTIVES` de ese script; sus pruebas corren con `yarn test:nginx` y al construir la imagen.
 
 ## Pruebas
 
 - Vitest con el builder `@angular/build:unit-test` (jsdom). `src/test-setup.ts` registra los datos del locale español como `source`, el locale en que están escritos los textos.
-- Cada archivo con lógica tiene su `*.spec.ts` al lado. Los componentes se prueban con `TestBed`, fijando sus entradas con `setInput` y simulando sus dependencias (repositorios, `ContributionSheet`) con fakes; se comprueba el texto, los estados y los eventos emitidos.
+- Cada archivo con lógica tiene su `*.spec.ts` al lado. Los componentes se prueban con `TestBed`, fijando sus entradas con `setInput` y simulando sus dependencias (repositorios, `ContributionSheet`) con fakes; se comprueba el texto, los estados y los eventos emitidos. Las páginas con ruta se abren con `RouterTestingHarness`.
+- `src/testing/` tiene lo compartido por las pruebas: `fakes.ts` (`fakeHttp()` para probar repositorios HTTP, builders `aNatillera`, `aClient`, `aStatement`, `aJwt` y ayudas para leer el DOM: `textOf`, `query`, `button`) y `repositories.ts` (`InMemoryClientRepository` e `InMemoryNatilleraRepository`, que responden como la API, y `failWith(status)` para simular errores). Queda fuera del build, de la cobertura y de la imagen Docker.
+- Cobertura con `@vitest/coverage-v8` (`yarn test:cov`): mide `src/app` sin los specs y falla por debajo del 90% en sentencias, ramas, funciones o líneas (`coverageThresholds` en `angular.json`). El informe HTML queda en `coverage/`.
+- `vi.mock` no funciona con imports relativos en el builder de Angular: las dependencias se reemplazan con proveedores de `TestBed` o con `vi.spyOn`.
 
 ## Cómo añadir una pantalla
 
