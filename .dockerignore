@@ -8,6 +8,8 @@ coverage
 
 # Tests: never built into or shipped with the image.
 **/*.spec.ts
+src/testing
+src/test-setup.ts
 tsconfig.spec.json
 
 # Tooling and documentation the image does not use.

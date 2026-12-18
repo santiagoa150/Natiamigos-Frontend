@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:cov": "ng test --watch=false --coverage",
     "test:nginx": "node --test \"nginx/*.test.mjs\"",
     "lint": "ng lint",
     "prepare": "husky"
@@ -35,6 +36,7 @@
     "@eslint/js": "^10.0.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "5.1.2",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.6.0",
     "husky": "^9.1.7",

@@ -1,6 +1,7 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { environment } from '../../../../../environments/environment';
 import { ErrorReporter } from '../../../domain/error/error-reporter';
@@ -98,5 +99,69 @@ describe('HttpClientAdapter', () => {
       code: 'USER_WITHOUT_CLIENT',
       message: 'Your user is not linked to a client yet.',
     });
+  });
+
+  it.each([
+    ['PUT', (a: HttpClientAdapter) => a.put('/clients/c1', { name: 'Ana' })],
+    ['PATCH', (a: HttpClientAdapter) => a.patch('clients/c1', { name: 'Ana' })],
+    ['DELETE', (a: HttpClientAdapter) => a.delete('/clients/c1')],
+  ])('sends %s requests to the API', (method, send) => {
+    let body: unknown;
+    send(adapter).subscribe((value) => (body = value));
+
+    const request = http.expectOne(`${environment.API_URL}/clients/c1`);
+    expect(request.request.method).toBe(method);
+    request.flush({ ok: true });
+
+    expect(body).toEqual({ ok: true });
+  });
+
+  it('keeps the HTTP message and the request id when the API answers without a body', () => {
+    let failure: AppError | undefined;
+    adapter.get('/clients').subscribe({ error: (error: AppError) => (failure = error) });
+
+    http
+      .expectOne(`${environment.API_URL}/clients`)
+      .flush(null, { status: 502, statusText: 'Bad Gateway', headers: { 'x-request-id': 'r-1' } });
+
+    expect(failure).toMatchObject({ type: 'http', statusCode: 502, requestId: 'r-1' });
+    expect(failure?.code).toBeUndefined();
+    expect(failure?.message).toContain('502');
+  });
+});
+
+describe('HttpClientAdapter with errors that are not HTTP responses', () => {
+  const run = (error: unknown) => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: HttpClient, useValue: { get: () => throwError(() => error) } },
+        { provide: ErrorReporter, useValue: new FakeErrorReporter() },
+      ],
+    });
+    let failure: AppError | undefined;
+    TestBed.inject(HttpClientAdapter)
+      .get('/x')
+      .subscribe({ error: (each: AppError) => (failure = each) });
+    return failure;
+  };
+
+  it('keeps the message of an Error', () => {
+    expect(run(new Error('boom'))).toMatchObject({
+      type: 'unknown',
+      statusCode: 500,
+      message: 'boom',
+    });
+  });
+
+  it('uses a generic message for anything else', () => {
+    const failure = run('weird');
+
+    expect(failure).toMatchObject({
+      type: 'unknown',
+      statusCode: 500,
+      path: '/x',
+      details: 'weird',
+    });
+    expect(failure?.message).toBeTruthy();
   });
 });
